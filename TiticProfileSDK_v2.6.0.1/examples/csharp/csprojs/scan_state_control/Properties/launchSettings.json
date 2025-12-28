@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "camera_exposure_control": {
+      "commandName": "Project",
+      "nativeDebugging": true
+    }
+  }
+}

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>x64</Platforms>
+    <LangVersion>latest</LangVersion>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="profilometer_sdk_c_sharp">
+      <HintPath>..\..\..\..\.NET\profilometer_sdk_c_sharp.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\..\..\bin\titic-profilometer_sdk.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\..\bin\titic-profilometer_sdk-d.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\..\..\bin\titic-profilometer_sdk-d.dll')" />
+    <None Include="..\..\..\..\.NET\profilometer_sdk_c_sharp.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\..\.NET\profilometer_sdk_c_sharp-d.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\..\..\.NET\profilometer_sdk_c_sharp-d.dll')" />
+  </ItemGroup>
+
+</Project>

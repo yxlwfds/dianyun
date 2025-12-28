@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="profilometer_sdk (">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/lib/profilometer_sdk.jar!/" />
+    </CLASSES>
+    <JAVADOC>
+      <root url="jar://$PROJECT_DIR$/lib/profilometer_sdk-javadoc.jar!/" />
+    </JAVADOC>
+    <SOURCES />
+  </library>
+</component>

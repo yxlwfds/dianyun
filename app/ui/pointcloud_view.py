@@ -1,0 +1,114 @@
+from __future__ import annotations
+
+from typing import List, Optional, Tuple
+
+import numpy as np
+import pyqtgraph as pg
+import pyqtgraph.opengl as gl
+from PyQt5.QtWidgets import QWidget, QVBoxLayout
+
+from app.core.types import DefectBox
+
+
+class PointCloudView(QWidget):
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
+        super().__init__(parent)
+
+        self._view = gl.GLViewWidget()
+        self._view.setBackgroundColor(pg.mkColor(25, 25, 25))
+        self._view.opts["distance"] = 3.0
+
+        self._grid = gl.GLGridItem()
+        self._grid.setSize(4, 4)
+        self._grid.setSpacing(0.5, 0.5)
+        self._grid.translate(0, 0, -1.0)
+        self._view.addItem(self._grid)
+
+        self._scatter = gl.GLScatterPlotItem()
+        self._scatter.setGLOptions("translucent")
+        self._view.addItem(self._scatter)
+
+        self._box_items: List[gl.GLLinePlotItem] = []
+
+        layout = QVBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self._view)
+        self.setLayout(layout)
+
+    def set_pointcloud(
+        self,
+        points_xyz: np.ndarray,
+        labels: Optional[np.ndarray] = None,
+        boxes: Optional[List[DefectBox]] = None,
+    ) -> None:
+        pts = np.asarray(points_xyz, dtype=np.float32)
+
+        if labels is None:
+            color = np.tile(
+                np.array([0.8, 0.8, 0.8, 0.9], dtype=np.float32), (pts.shape[0], 1)
+            )
+        else:
+            labels = labels.astype(np.int32)
+            color = np.zeros((pts.shape[0], 4), dtype=np.float32)
+            bg = labels == 0
+            df = labels == 1
+            color[bg] = np.array([0.75, 0.75, 0.75, 0.8], dtype=np.float32)
+            color[df] = np.array([1.0, 0.2, 0.2, 0.95], dtype=np.float32)
+
+        self._scatter.setData(pos=pts, color=color, size=2.0)
+
+        self._clear_boxes()
+        if boxes:
+            for b in boxes:
+                self._add_box(b)
+
+    def _clear_boxes(self) -> None:
+        for it in self._box_items:
+            self._view.removeItem(it)
+        self._box_items = []
+
+    def _add_box(self, box: DefectBox) -> None:
+        cx, cy, cz = box.center_xyz
+        sx, sy, sz = box.size_xyz
+
+        hx, hy, hz = sx / 2.0, sy / 2.0, sz / 2.0
+        corners = np.array(
+            [
+                [cx - hx, cy - hy, cz - hz],
+                [cx + hx, cy - hy, cz - hz],
+                [cx + hx, cy + hy, cz - hz],
+                [cx - hx, cy + hy, cz - hz],
+                [cx - hx, cy - hy, cz + hz],
+                [cx + hx, cy - hy, cz + hz],
+                [cx + hx, cy + hy, cz + hz],
+                [cx - hx, cy + hy, cz + hz],
+            ],
+            dtype=np.float32,
+        )
+
+        edges: Tuple[Tuple[int, int], ...] = (
+            (0, 1),
+            (1, 2),
+            (2, 3),
+            (3, 0),
+            (4, 5),
+            (5, 6),
+            (6, 7),
+            (7, 4),
+            (0, 4),
+            (1, 5),
+            (2, 6),
+            (3, 7),
+        )
+
+        pts = []
+        for a, b in edges:
+            pts.append(corners[a])
+            pts.append(corners[b])
+
+        pts_arr = np.asarray(pts, dtype=np.float32)
+        line = gl.GLLinePlotItem(
+            pos=pts_arr, color=pg.mkColor(255, 255, 0, 180), width=2, mode="lines"
+        )
+        self._view.addItem(line)
+        self._box_items.append(line)

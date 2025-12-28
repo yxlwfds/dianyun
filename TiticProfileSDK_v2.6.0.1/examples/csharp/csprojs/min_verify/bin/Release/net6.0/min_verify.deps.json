@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v6.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v6.0": {
+      "min_verify/1.0.0": {
+        "dependencies": {
+          "profilometer_sdk_c_sharp": "1.0.0.0"
+        },
+        "runtime": {
+          "min_verify.dll": {}
+        }
+      },
+      "profilometer_sdk_c_sharp/1.0.0.0": {
+        "runtime": {
+          "profilometer_sdk_c_sharp.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "min_verify/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "profilometer_sdk_c_sharp/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
