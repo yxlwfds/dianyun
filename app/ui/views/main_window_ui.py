@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 from __future__ import annotations
 
 from typing import Callable
@@ -47,7 +48,6 @@ class MainWindowUI:
         self.table: QTableWidget
         self.metric_points: QLabel
         self.metric_defects: QLabel
-        self.metric_map: QLabel
         self.log: QTextEdit
 
     def build(
@@ -157,7 +157,14 @@ class MainWindowUI:
 
         gl.addWidget(QLabel("3D 激光相机："), 1, 0)
         self.camera_combo = QComboBox()
-        self.camera_combo.addItems(["3D 激光相机#1（模拟）", "3D 激光相机#2（模拟）"])
+        self.camera_combo.addItems([
+            "3D 激光相机#1 (192.168.72.188)",
+            "3D 激光相机#2 (192.168.72.189)",
+            "桥接模式 (Windows -> WSL 推理)",
+            "模拟相机#1",
+            "模拟相机#2"
+        ])
+        self.camera_combo.setCurrentIndex(0)
         gl.addWidget(self.camera_combo, 1, 1)
 
         self.btn_connect = QPushButton("连接")
@@ -264,14 +271,7 @@ class MainWindowUI:
         stats_l.addWidget(self.metric_defects)
         gb_stats.setLayout(stats_l)
 
-        gb_perf = QGroupBox("性能指标(mAP, IoU)")
-        perf_l = QVBoxLayout()
-        self.metric_map = QLabel("-")
-        perf_l.addWidget(self.metric_map)
-        gb_perf.setLayout(perf_l)
-
         gl.addWidget(gb_stats)
-        gl.addWidget(gb_perf)
         gb_res.setLayout(gl)
         layout.addWidget(gb_res, 3)
 

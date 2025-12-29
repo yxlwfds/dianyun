@@ -9,17 +9,21 @@ from app.core.types import DetectionResult, PointCloudFrame, SegmentationResult
 
 import sys
 import os
-import torch
 
-# Add seg_model to sys.path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../seg_model")))
+try:
+    import torch
+except Exception:  # pragma: no cover
+    torch = None
+
+# seg_model content has been moved to root
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
 @dataclass
 class SegmentationConfig:
     defect_influence_scale: float = 1.0
-    model_config: str = "seg_model/configs/s3dis/semseg-spunet-v1m1-0-base.py"
-    model_path: str = "seg_model/exp/s3dis/semseg-spunet-v1m1-0-base/model/model_best.pth"
-    device: str = "cuda" if torch.cuda.is_available() else "cpu"
+    model_config: str = "configs/s3dis/semseg-spunet-v1m1-0-base.py"
+    model_path: str = "exp/s3dis/semseg-spunet-v1m1-0-base/model/model_best.pth"
+    device: str = "cuda" if (torch is not None and torch.cuda.is_available()) else "cpu"
 
 
 class SegmentationModule:
@@ -27,7 +31,10 @@ class SegmentationModule:
         self._cfg = config or SegmentationConfig()
         self._classes = ["背景", "缺陷"]
         self._model = None
-        self._device = torch.device(self._cfg.device)
+        if torch is not None:
+            self._device = torch.device(self._cfg.device)
+        else:
+            self._device = None
         self._load_model()
 
     def _load_model(self):

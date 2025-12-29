@@ -240,3 +240,4 @@ d:\code\zq\dianyun\TiticProfileSDK_v2.6.0.1\examples\csharp\csprojs\min_verify\b
 d:\code\zq\dianyun\TiticProfileSDK_v2.6.0.1\examples\csharp\csprojs\min_verify\bin\Release\net6.0\win-x64\msquic.dll
 d:\code\zq\dianyun\TiticProfileSDK_v2.6.0.1\examples\csharp\csprojs\min_verify\bin\Release\net6.0\win-x64\ucrtbase.dll
 d:\code\zq\dianyun\TiticProfileSDK_v2.6.0.1\examples\csharp\csprojs\min_verify\obj\Release\net6.0\win-x64\min_verify.pdb
+d:\code\zq\dianyun\TiticProfileSDK_v2.6.0.1\examples\csharp\csprojs\min_verify\obj\Release\net6.0\win-x64\min_verify.sourcelink.json

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("min_verify")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b6f0b72ea6b49559f920a0f5af1d28e2a5d7612f")]
 [assembly: System.Reflection.AssemblyProductAttribute("min_verify")]
 [assembly: System.Reflection.AssemblyTitleAttribute("min_verify")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

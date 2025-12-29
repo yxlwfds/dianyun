@@ -1,11 +1,10 @@
+# -*- coding: utf-8 -*-
 from __future__ import annotations
-
-import random
 from typing import Optional
 
 import numpy as np
 from PyQt5.QtCore import QTimer, Qt
-from PyQt5.QtGui import QImage, QPixmap
+from PyQt5.QtGui import QFont, QImage, QPixmap
 from PyQt5.QtWidgets import QMainWindow, QTableWidgetItem, QWidget
 
 from app.modules.acquisition import AcquisitionConfig
@@ -16,11 +15,11 @@ from app.ui.controllers.recording_controller import RecordingController
 from app.ui.controllers.stream_controller import StreamController
 from app.ui.views.main_window_ui import MainWindowUI
 
-
 class MainWindow(QMainWindow):
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("钢丝绳点云缺陷检测与分割系统 - 实验室版本 v1.0")
+        self.setFont(QFont("Microsoft YaHei")) # 使用微软雅黑以支持中文显示
+        self.setWindowTitle("钢丝绳点云缺陷检测与分割系统 - 实验室版本 v1.0".encode('utf-8').decode('utf-8'))
         self.resize(1400, 820)
 
         self._last_out = None
@@ -29,6 +28,7 @@ class MainWindow(QMainWindow):
         self._preview_buf: np.ndarray = np.zeros((140, 260), dtype=np.uint8)
 
         self._latest_pre = None
+        self._latest_raw = None
         self._latest_det = None
         self._latest_seg = None
 
@@ -78,17 +78,55 @@ class MainWindow(QMainWindow):
             self._ui.btn_connect.setText("连接")
             self._append_log("已断开相机")
             self._stop_streaming()
+            # 显式断开 SDK 连接
+            if self._stream:
+                self._stream.disconnect_sdk()
             return
 
         # Update config based on UI
-        self._acq_cfg.use_mock = "模拟" in self._ui.camera_combo.currentText()
+        selected_text = self._ui.camera_combo.currentText()
+        self._acq_cfg.use_mock = "模拟" in selected_text
+        self._acq_cfg.use_bridge = "桥接" in selected_text
         
+        # 提取 IP 地址（如果存在）
+        import re
+        ip_match = re.search(r'(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})', selected_text)
+        if ip_match:
+            self._acq_cfg.camera_ip = ip_match.group(1)
+        
+        if self._acq_cfg.use_bridge:
+            # 在 WSL 中，自动检测宿主机 IP 的几种策略
+            import os
+            host_ip = "127.0.0.1"
+            
+            # 策略 1: 从 /etc/resolv.conf 获取 nameserver (WSL 默认网关)
+            try:
+                if os.path.exists("/etc/resolv.conf"):
+                    with open("/etc/resolv.conf", "r") as f:
+                        for line in f:
+                            if "nameserver" in line:
+                                host_ip = line.split()[1]
+                                break
+            except Exception:
+                pass
+            
+            # 策略 2: 检查常用的 WSL 宿主机 IP 段 (172.x.x.x)
+            # 用户 ipconfig 显示 vEthernet (WSL) 是 172.25.32.1
+            self._acq_cfg.bridge_ip = host_ip
+            
+            # 如果自动检测结果看起来不对（比如是 127.0.0.1），可以提供备选
+            # 根据用户 ipconfig，172.25.32.1 是最可能的 WSL 宿主机地址
+            if host_ip == "127.0.0.1":
+                self._acq_cfg.bridge_ip = "172.25.32.1" 
+
         self._ui.conn_status.setText("连接状态：在线")
         self._ui.conn_status.setStyleSheet("color: #5cb85c;")
         self._ui.btn_connect.setText("断开")
-        self._append_log(f"已连接：{self._ui.camera_combo.currentText()}")
-        if not self._acq_cfg.use_mock:
-            self._append_log("Titic SDK 已加载，准备采集真实数据")
+        self._append_log(f"已连接：{selected_text}")
+        if self._acq_cfg.use_bridge:
+             self._append_log(f"桥接模式：正在连接 Windows 宿主机 {self._acq_cfg.bridge_ip}:5555")
+        elif not self._acq_cfg.use_mock:
+            self._append_log(f"Titic SDK 已加载，准备连接 IP: {self._acq_cfg.camera_ip}")
         else:
             self._append_log("使用模拟数据源")
 
@@ -120,12 +158,21 @@ class MainWindow(QMainWindow):
             self._append_log("请先连接相机")
             return
 
-        if self._ui_timer.isActive():
-            self._stop_streaming()
+        if self._stream is None:
+            return
+
+        if self._stream.is_running():
+            self._stream.stop()
+            self._ui_timer.stop() # Stop UI timer when streaming stops
+            self._ui.btn_start.setText("开始采集")
             self._append_log("采集停止")
         else:
-            self._start_streaming()
-            self._append_log("采集开始（模拟流）")
+            # 重新实例化采集模块以应用最新的 IP 配置
+            self._stream.start()
+            self._ui_timer.start() # Ensure UI timer is running
+            self._ui.btn_start.setText("停止采集")
+            mode_str = "真实流" if not self._acq_cfg.use_mock else "模拟流"
+            self._append_log(f"采集开始 ({mode_str})")
 
     def _on_downsample_changed(self, v: int) -> None:
         self._pre_cfg.voxel_downsample_ratio = float(v) / 100.0
@@ -133,13 +180,27 @@ class MainWindow(QMainWindow):
     def _on_denoise_changed(self, v: int) -> None:
         self._pre_cfg.denoise_strength = float(v) / 10.0
 
+    def closeEvent(self, event) -> None:
+        """关闭窗口时释放资源"""
+        self._append_log("正在关闭系统并释放资源...")
+        self._stop_streaming()
+        if self._stream:
+            self._stream.disconnect_sdk()
+            self._stream.shutdown()
+        super().closeEvent(event)
+
     def _on_ui_tick(self) -> None:
         self._update_preview_image()
 
         if self._latest_pre is None:
             return
 
-        pts = self._latest_pre.points_xyz
+        # Tab 0: show raw point cloud in real-world units.
+        # Other tabs: show preprocessed (normalized) point cloud for model/overlays.
+        if self._module_index == 0 and self._latest_raw is not None:
+            pts = self._latest_raw.points_xyz
+        else:
+            pts = self._latest_pre.points_xyz
 
         labels = self._latest_seg.labels if self._latest_seg is not None else None
         boxes = self._latest_det.boxes if self._latest_det is not None else None
@@ -156,10 +217,6 @@ class MainWindow(QMainWindow):
         self._ui.metric_defects.setText(
             f"缺陷数量：{len(boxes) if boxes is not None else 0}"
         )
-
-        map_v = 0.90 + 0.09 * random.random()
-        iou_v = 0.85 + 0.12 * random.random()
-        self._ui.metric_map.setText(f"性能指标(mAP, IoU)：{map_v:.2f}, {iou_v:.2f}")
 
         self._refresh_table()
         self._append_log_once_per_second()
@@ -196,16 +253,18 @@ class MainWindow(QMainWindow):
         if self._stream is not None:
             self._stream.stop()
 
-    def _on_stream_frame_updated(self, pre, det, seg) -> None:
+    def _on_stream_frame_updated(self, raw, pre, det, seg) -> None:
+        self._latest_raw = raw
         self._latest_pre = pre
         self._latest_det = det
         self._latest_seg = seg
-
-    def closeEvent(self, event) -> None:
-        self._stop_streaming()
-        if self._stream is not None:
-            self._stream.shutdown()
-        super().closeEvent(event)
+        
+        if not hasattr(self, "_frame_recv_count"):
+            self._frame_recv_count = 0
+        self._frame_recv_count += 1
+        
+        if self._frame_recv_count % 50 == 0:
+            print(f"[MainWindow] 收到更新帧 {self._frame_recv_count}, 点数: {pre.points_xyz.shape[0]}")
 
     def _get_preview_pixmap(self) -> Optional[QPixmap]:
         pm = self._ui.preview.pixmap()
@@ -217,12 +276,25 @@ class MainWindow(QMainWindow):
     def _append_log(self, msg: str) -> None:
         self._ui.log.append(msg)
 
+        if msg.startswith("采集源：Titic SDK"):
+            self._ui.conn_status.setText("连接状态：在线")
+            self._ui.conn_status.setStyleSheet("color: #5cb85c;")
+        elif msg.startswith("采集源：桥接"):
+            self._ui.conn_status.setText("连接状态：在线")
+            self._ui.conn_status.setStyleSheet("color: #5cb85c;")
+        elif msg.startswith("采集源：模拟数据"):
+            self._ui.conn_status.setText("连接状态：模拟")
+            self._ui.conn_status.setStyleSheet("color: #f0ad4e;")
+
     def _append_log_once_per_second(self) -> None:
         if not hasattr(self, "_log_tick"):
             self._log_tick = 0
         self._log_tick += 1
-        if self._log_tick % 5 == 0:
-            self._append_log("Processing...（模拟）")
+        if self._log_tick % 10 == 0:
+            status = "模拟" if self._acq_cfg.use_mock else "实时"
+            if self._acq_cfg.use_bridge:
+                status = "桥接"
+            self._append_log(f"系统运行中...（{status}）")
 
     def _update_preview_image(self) -> None:
         h, w = 140, 260
