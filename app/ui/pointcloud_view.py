@@ -39,6 +39,7 @@ class PointCloudView(QWidget):
         self._render_count = 0
         self._initialized_view = False
         self._printed_gl_info = False
+        self._last_max_span: Optional[float] = None
         
         self._pending_pts: Optional[np.ndarray] = None
         self._pending_color: Optional[np.ndarray] = None
@@ -65,6 +66,8 @@ class PointCloudView(QWidget):
                 self._pending_pts = np.empty((0, 3), dtype=np.float32)
                 self._pending_color = np.empty((0, 4), dtype=np.float32)
                 self._pending_boxes = []
+                self._last_max_span = None
+                self._initialized_view = False
                 self._update_signal.update_requested.emit()
                 return
 
@@ -73,18 +76,44 @@ class PointCloudView(QWidget):
 
             pts = np.ascontiguousarray(points_xyz, dtype=np.float32)
             self._render_count += 1
+
+            p_min = pts.min(axis=0)
+            p_max = pts.max(axis=0)
+            span = np.maximum(1e-6, (p_max - p_min))
+            max_span = float(np.max(span))
+
+            if self._last_max_span is not None:
+                ratio = max(self._last_max_span, max_span) / max(1e-6, min(self._last_max_span, max_span))
+                if ratio >= 4.0:
+                    self._initialized_view = False
+            self._last_max_span = max_span
             
             if self._render_count % 50 == 0:
-                p_min = pts.min(axis=0)
-                p_max = pts.max(axis=0)
                 print(f"[PCView] 渲染帧 {self._render_count}, 点数: {pts.shape[0]}, 范围: {p_min} to {p_max}")
                 if boxes:
                     print(f"[PCView] 绘制缺陷框数量: {len(boxes)}")
 
             if labels is None or labels.size == 0:
-                color = np.tile(
-                    np.array([0.8, 0.8, 0.8, 0.9], dtype=np.float32), (pts.shape[0], 1)
-                )
+                z = pts[:, 2]
+                z_min = float(np.nanmin(z))
+                z_max = float(np.nanmax(z))
+                t = (z - z_min) / max(1e-6, (z_max - z_min))
+                t = np.clip(t, 0.0, 1.0)
+                try:
+                    cmap = pg.colormap.get("viridis")
+                    color = cmap.map(t, mode="float")
+                    if color.shape[1] == 3:
+                        alpha = np.full((color.shape[0], 1), 0.9, dtype=np.float32)
+                        color = np.concatenate([color.astype(np.float32), alpha], axis=1)
+                    else:
+                        color = color.astype(np.float32)
+                        color[:, 3] = 0.9
+                except Exception:
+                    color = np.zeros((pts.shape[0], 4), dtype=np.float32)
+                    color[:, 0] = 0.2 + 0.8 * t
+                    color[:, 1] = 0.4 + 0.6 * (1.0 - t)
+                    color[:, 2] = 0.9 - 0.5 * t
+                    color[:, 3] = 0.9
             else:
                 labels = np.asarray(labels, dtype=np.int32)
                 color = np.zeros((pts.shape[0], 4), dtype=np.float32)

@@ -2,26 +2,484 @@ from __future__ import annotations
 
 import os
 import threading
-from typing import Any, Dict, Optional
+import time
+from collections import deque
+from typing import Any, Deque, Dict, Optional, Tuple
 
 import numpy as np
 import zmq
 
-from app.core.types import DetectionResult, PointCloudFrame
-from app.modules.detection import DetectionConfig, DetectionModule
+from app.core.types import DefectBox, DetectionResult, PointCloudFrame, SegmentationResult
+
+import sys
 
 
-_DET: Optional[DetectionModule] = None
+_DET: Optional[object] = None
 _DET_LOCK = threading.Lock()
 
+_SEG: Optional[object] = None
+_SEG_LOCK = threading.Lock()
 
-def _ensure_det() -> DetectionModule:
+
+_REQ_LOCK = threading.Lock()
+_REQ_CV = threading.Condition(_REQ_LOCK)
+_REQ_Q: Deque[_InferTask] = deque()
+
+_RES_LOCK = threading.Lock()
+_RES_Q: Deque[_InferResult] = deque()
+
+_WORKER_STARTED = False
+
+
+def _q_limits() -> Tuple[int, int, str]:
+    req_max = int(os.environ.get("DIANYUN_REQ_QUEUE_MAX", "4"))
+    res_max = int(os.environ.get("DIANYUN_RES_QUEUE_MAX", "8"))
+    drop_policy = str(os.environ.get("DIANYUN_QUEUE_DROP", "drop_oldest")).strip().lower()
+    if drop_policy not in {"drop_oldest", "reject"}:
+        drop_policy = "drop_oldest"
+    return req_max, res_max, drop_policy
+
+
+def _enqueue_task(task: _InferTask) -> Dict[str, Any]:
+    req_max, _res_max, drop_policy = _q_limits()
+    dropped = 0
+    with _REQ_CV:
+        if req_max > 0 and len(_REQ_Q) >= req_max:
+            if drop_policy == "reject":
+                return {
+                    "status": "rejected",
+                    "reason": "queue_full",
+                    "request_id": int(task.request_id),
+                    "queue_len": int(len(_REQ_Q)),
+                }
+            # drop_oldest
+            while req_max > 0 and len(_REQ_Q) >= req_max:
+                try:
+                    _REQ_Q.popleft()
+                    dropped += 1
+                except Exception:
+                    break
+
+        _REQ_Q.append(task)
+        _REQ_CV.notify(1)
+
+        return {
+            "status": "enqueued",
+            "request_id": int(task.request_id),
+            "queue_len": int(len(_REQ_Q)),
+            "dropped": int(dropped),
+        }
+
+
+def _push_result(res: _InferResult) -> None:
+    _req_max, res_max, _drop_policy = _q_limits()
+    with _RES_LOCK:
+        _RES_Q.append(res)
+        if res_max > 0:
+            while len(_RES_Q) > res_max:
+                _RES_Q.popleft()
+
+
+def _poll_result() -> Optional[_InferResult]:
+    with _RES_LOCK:
+        if not _RES_Q:
+            return None
+        return _RES_Q.popleft()
+
+
+def _ensure_worker_started() -> None:
+    global _WORKER_STARTED
+    if _WORKER_STARTED:
+        return
+
+    def _worker_loop() -> None:
+        if os.environ.get("DIANYUN_INFER_DEBUG", "0") == "1":
+            req_max, res_max, drop_policy = _q_limits()
+            print(
+                "[InferServer] worker started: "
+                f"req_max={req_max} res_max={res_max} drop={drop_policy}"
+            )
+        while True:
+            with _REQ_CV:
+                while not _REQ_Q:
+                    _REQ_CV.wait(timeout=1.0)
+                try:
+                    task = _REQ_Q.popleft()
+                except Exception:
+                    continue
+
+            try:
+                frame = PointCloudFrame(
+                    points_xyz=task.points_xyz,
+                    intensity=task.intensity,
+                    timestamp_ms=task.timestamp_ms,
+                )
+                det, seg = _infer(frame)
+                payload: Dict[str, Any] = {}
+                payload.update(_det_to_payload(det))
+                payload.update(_seg_to_payload(seg))
+                res = _InferResult(
+                    request_id=task.request_id,
+                    payload=payload,
+                    error=None,
+                    server_time_ms=int(time.time() * 1000),
+                )
+            except Exception as e:
+                res = _InferResult(
+                    request_id=task.request_id,
+                    payload={"boxes": [], "labels": [], "classes": []},
+                    error=str(e),
+                    server_time_ms=int(time.time() * 1000),
+                )
+            _push_result(res)
+
+    t = threading.Thread(target=_worker_loop, name="infer-worker", daemon=True)
+    t.start()
+    _WORKER_STARTED = True
+
+
+class _InferTask:
+    def __init__(
+        self,
+        *,
+        request_id: int,
+        points_xyz: np.ndarray,
+        intensity: Optional[np.ndarray],
+        timestamp_ms: Optional[int],
+    ) -> None:
+        self.request_id = int(request_id)
+        self.points_xyz = points_xyz
+        self.intensity = intensity
+        self.timestamp_ms = timestamp_ms
+
+
+class _InferResult:
+    def __init__(
+        self,
+        *,
+        request_id: int,
+        payload: Dict[str, Any],
+        error: Optional[str],
+        server_time_ms: int,
+    ) -> None:
+        self.request_id = int(request_id)
+        self.payload = payload
+        self.error = error
+        self.server_time_ms = int(server_time_ms)
+
+
+def _load_checkpoint_state_dict(path: str) -> Dict[str, Any]:
+    import torch
+
+    obj = torch.load(path, map_location="cpu")
+    if isinstance(obj, dict):
+        if "state_dict" in obj and isinstance(obj["state_dict"], dict):
+            sd = obj["state_dict"]
+        elif "model" in obj and isinstance(obj["model"], dict):
+            sd = obj["model"]
+        else:
+            sd = obj
+    else:
+        raise TypeError(f"Unsupported checkpoint format: {type(obj)}")
+
+    cleaned: Dict[str, Any] = {}
+    for k, v in sd.items():
+        if not isinstance(k, str):
+            continue
+        kk = k[7:] if k.startswith("module.") else k
+        cleaned[kk] = v
+    return cleaned
+
+
+def _score_det_config(
+    *,
+    cfg_abs: str,
+    ckpt_sd: Dict[str, Any],
+) -> Tuple[float, Dict[str, int]]:
+    from mmengine.config import Config
+    from mmengine.registry import init_default_scope
+    from mmdet3d.registry import MODELS
+
+    cfg = Config.fromfile(cfg_abs)
+    init_default_scope(cfg.get("default_scope", "mmdet3d"))
+    model = MODELS.build(cfg.model)
+    msd = model.state_dict()
+
+    matched = 0
+    size_mismatch = 0
+    missing = 0
+    unexpected = 0
+
+    for k, mv in msd.items():
+        if k not in ckpt_sd:
+            missing += 1
+            continue
+        cv = ckpt_sd[k]
+        try:
+            if tuple(getattr(mv, "shape", ())) == tuple(getattr(cv, "shape", ())) and tuple(getattr(mv, "shape", ())) != ():
+                matched += 1
+            else:
+                size_mismatch += 1
+        except Exception:
+            size_mismatch += 1
+
+    for k in ckpt_sd.keys():
+        if k not in msd:
+            unexpected += 1
+
+    stats = {
+        "matched": matched,
+        "size_mismatch": size_mismatch,
+        "missing": missing,
+        "unexpected": unexpected,
+        "total_model_keys": int(len(msd)),
+        "total_ckpt_keys": int(len(ckpt_sd)),
+    }
+
+    # Prefer shape matches strongly, penalize mismatches heavily.
+    score = float(matched) - float(size_mismatch) * 5.0 - float(missing) * 0.1 - float(unexpected) * 0.1
+    return score, stats
+
+
+def _auto_select_det_config(*, repo_root: str, ckpt_abs: str) -> Tuple[str, Dict[str, int]]:
+    rope_dir = os.path.join(repo_root, "det_model", "configs", "rope")
+    candidates = []
+    if os.path.isdir(rope_dir):
+        for name in os.listdir(rope_dir):
+            if not name.endswith(".py"):
+                continue
+            if name == "rope_dataset.py":
+                continue
+            if name.endswith("_rope.py"):
+                continue
+            if name.endswith("_rope_model.py"):
+                candidates.append(os.path.join(rope_dir, name))
+                continue
+            if name.startswith("rope_det_model") and name.endswith(".py"):
+                candidates.append(os.path.join(rope_dir, name))
+
+    if not candidates:
+        raise FileNotFoundError(f"No rope det configs found in: {rope_dir}")
+
+    ckpt_sd = _load_checkpoint_state_dict(ckpt_abs)
+
+    scored = []
+    for cfg_abs in sorted(candidates):
+        try:
+            from mmengine.config import Config
+
+            cfg_probe = Config.fromfile(cfg_abs)
+            if not hasattr(cfg_probe, "model"):
+                print(f"[InferServer] det_config skip (no model field): cfg={cfg_abs}")
+                continue
+
+            score, stats = _score_det_config(cfg_abs=cfg_abs, ckpt_sd=ckpt_sd)
+            scored.append((score, cfg_abs, stats))
+        except Exception as e:
+            print(f"[InferServer] det_config skip (score failed): cfg={cfg_abs}, err={e}")
+
+    if not scored:
+        raise RuntimeError("No valid det configs to score; all candidates were skipped")
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+
+    print("[InferServer] det_config candidates (top 5):")
+    for score, cfg_abs, stats in scored[:5]:
+        if stats.get("error"):
+            print(f"  score={score:.1f} cfg={cfg_abs} error")
+        else:
+            print(
+                "  "
+                f"score={score:.1f} matched={stats['matched']} size_mismatch={stats['size_mismatch']} missing={stats['missing']} unexpected={stats['unexpected']} "
+                f"cfg={cfg_abs}"
+            )
+
+    best_score, best_cfg_abs, best_stats = scored[0]
+    if best_stats.get("error"):
+        raise RuntimeError("Failed to score det configs; see logs above")
+    print(
+        "[InferServer] det_config selected: "
+        f"cfg={best_cfg_abs} score={best_score:.1f} matched={best_stats['matched']} size_mismatch={best_stats['size_mismatch']} missing={best_stats['missing']} unexpected={best_stats['unexpected']}"
+    )
+    return best_cfg_abs, best_stats
+
+
+def _normalize_points_to_range(
+    pts: np.ndarray,
+    *,
+    target_range: Tuple[float, float, float, float, float, float],
+) -> np.ndarray:
+    x_min, y_min, z_min, x_max, y_max, z_max = [float(v) for v in target_range]
+    if pts.size == 0:
+        return pts
+
+    p = np.ascontiguousarray(pts, dtype=np.float32)
+
+    # Robust centering (helps with outliers)
+    center = np.median(p, axis=0)
+    p0 = p - center
+
+    # Fit XY into range while preserving aspect ratio
+    half_x = (x_max - x_min) / 2.0
+    half_y = (y_max - y_min) / 2.0
+    xy_lim = float(min(half_x, half_y))
+    max_abs_xy = float(np.max(np.abs(p0[:, :2]))) if p0.shape[0] > 0 else 1.0
+    if max_abs_xy < 1e-6:
+        scale_xy = 1.0
+    else:
+        scale_xy = max_abs_xy / (xy_lim * 0.98)
+    p0[:, 0] = p0[:, 0] / scale_xy
+    p0[:, 1] = p0[:, 1] / scale_xy
+
+    # Fit Z into range
+    half_z = (z_max - z_min) / 2.0
+    z_lim = float(half_z)
+    max_abs_z = float(np.max(np.abs(p0[:, 2]))) if p0.shape[0] > 0 else 1.0
+    if max_abs_z < 1e-6:
+        scale_z = 1.0
+    else:
+        scale_z = max_abs_z / (z_lim * 0.98)
+    p0[:, 2] = p0[:, 2] / scale_z
+
+    # Shift to target center
+    target_center = np.array(
+        [(x_min + x_max) / 2.0, (y_min + y_max) / 2.0, (z_min + z_max) / 2.0],
+        dtype=np.float32,
+    )
+    out = p0 + target_center
+
+    # Clip to range (avoid voxelization dropping everything)
+    out[:, 0] = np.clip(out[:, 0], x_min, x_max)
+    out[:, 1] = np.clip(out[:, 1], y_min, y_max)
+    out[:, 2] = np.clip(out[:, 2], z_min, z_max)
+    return out.astype(np.float32)
+
+
+def _ensure_det():
     global _DET
     with _DET_LOCK:
         if _DET is None:
-            cfg = DetectionConfig()
-            _DET = DetectionModule(cfg)
+            det_cfg = os.environ.get(
+                "DIANYUN_DET_CONFIG",
+                "",
+            )
+            det_ckpt = os.environ.get(
+                "DIANYUN_DET_CKPT",
+                "det_model/pretrained/best_Kitti metric_All_3D_AP40_epoch_75.pth",
+            )
+            device = os.environ.get("DIANYUN_DET_DEVICE", "cuda:0")
+
+            repo_root = os.path.abspath(os.path.dirname(__file__))
+            sys.path.insert(0, os.path.join(repo_root, "det_model"))
+
+            from mmdet3d.apis import init_model
+
+            ckpt_abs = os.path.join(repo_root, det_ckpt)
+            if not os.path.exists(ckpt_abs):
+                raise FileNotFoundError(f"det_model checkpoint not found: {ckpt_abs}")
+
+            det_cfg = str(det_cfg or "").strip()
+            auto_select = os.environ.get("DIANYUN_DET_AUTO_SELECT", "1") == "1"
+            if auto_select and not det_cfg:
+                cfg_abs, _stats = _auto_select_det_config(repo_root=repo_root, ckpt_abs=ckpt_abs)
+            else:
+                cfg_abs = os.path.join(repo_root, det_cfg)
+
+            if not os.path.exists(cfg_abs):
+                raise FileNotFoundError(f"det_model config not found: {cfg_abs}")
+
+            print(f"[InferServer] Loading det_model: cfg={cfg_abs}, ckpt={ckpt_abs}, device={device}")
+            try:
+                _DET = init_model(cfg_abs, ckpt_abs, device=device)
+            except RuntimeError as e:
+                msg = str(e)
+                if ("out of memory" in msg.lower()) and os.environ.get("DIANYUN_DET_FALLBACK_CPU", "1") == "1":
+                    print(f"[InferServer] det_model CUDA OOM, falling back to CPU: {e}")
+                    _DET = init_model(cfg_abs, ckpt_abs, device="cpu")
+                else:
+                    raise
+
+            # Allow overriding detection thresholds to quickly validate the pipeline.
+            # These map to config.model.test_cfg in rope_det_model_a1.py.
+            try:
+                score_thr = float(os.environ.get("DIANYUN_DET_SCORE_THR", "0.01"))
+                nms_thr = float(os.environ.get("DIANYUN_DET_NMS_THR", "0.2"))
+                max_num = int(os.environ.get("DIANYUN_DET_MAX_NUM", "200"))
+                nms_pre = int(os.environ.get("DIANYUN_DET_NMS_PRE", "1000"))
+                if hasattr(_DET, "cfg") and getattr(_DET.cfg, "model", None) is not None:
+                    test_cfg = _DET.cfg.model.get("test_cfg", None)
+                    if isinstance(test_cfg, dict):
+                        test_cfg["score_thr"] = score_thr
+                        test_cfg["nms_thr"] = nms_thr
+                        test_cfg["max_num"] = max_num
+                        test_cfg["nms_pre"] = nms_pre
+                        print(
+                            "[InferServer] det_model test_cfg override: "
+                            f"score_thr={score_thr}, nms_thr={nms_thr}, nms_pre={nms_pre}, max_num={max_num}"
+                        )
+            except Exception as e:
+                print(f"[InferServer] det_model test_cfg override failed: {e}")
         return _DET
+
+
+def _ensure_seg():
+    global _SEG
+    with _SEG_LOCK:
+        if _SEG is None:
+            dgt_ckpt = os.environ.get(
+                "DIANYUN_SEG_CKPT",
+                "DGT-wire-code/pretrained/model_DGT.t7",
+            )
+            # Default to CPU to avoid competing with det_model GPU memory.
+            device = os.environ.get("DIANYUN_SEG_DEVICE", "cpu")
+            max_points = int(os.environ.get("DIANYUN_SEG_MAX_POINTS", "20000"))
+
+            repo_root = os.path.abspath(os.path.dirname(__file__))
+            sys.path.insert(0, os.path.join(repo_root, "DGT-wire-code"))
+
+            import torch
+            import model as dgt_model
+
+            class Args:
+                def __init__(self):
+                    self.k = 40
+                    self.emb_dims = 1024
+                    self.dropout = 0.5
+
+            args = Args()
+            m = dgt_model.DGCNN_semseg_s3dis(args)
+
+            ckpt_abs = os.path.join(repo_root, dgt_ckpt)
+            if not os.path.exists(ckpt_abs):
+                raise FileNotFoundError(f"DGT checkpoint not found: {ckpt_abs}")
+
+            state_dict = torch.load(ckpt_abs, map_location="cpu")
+            new_state_dict: Dict[str, Any] = {}
+            for k, v in state_dict.items():
+                if isinstance(k, str) and k.startswith("module."):
+                    new_state_dict[k[7:]] = v
+                else:
+                    new_state_dict[k] = v
+            m.load_state_dict(new_state_dict, strict=True)
+            try:
+                m.to(torch.device(device))
+            except RuntimeError as e:
+                msg = str(e)
+                if ("out of memory" in msg.lower()) and os.environ.get("DIANYUN_SEG_FALLBACK_CPU", "1") == "1":
+                    print(f"[InferServer] seg_model CUDA OOM, falling back to CPU: {e}")
+                    device = "cpu"
+                    m.to(torch.device(device))
+                else:
+                    raise
+            m.eval()
+
+            print(f"[InferServer] Loaded DGT model: ckpt={ckpt_abs}, device={device}, max_points={max_points}")
+            _SEG = {
+                "model": m,
+                "device": torch.device(device),
+                "max_points": max_points,
+            }
+        return _SEG
 
 
 def _det_to_payload(det: DetectionResult) -> Dict[str, Any]:
@@ -39,7 +497,157 @@ def _det_to_payload(det: DetectionResult) -> Dict[str, Any]:
     return {"boxes": boxes}
 
 
+def _seg_to_payload(seg: SegmentationResult) -> Dict[str, Any]:
+    labels = seg.labels
+    if labels is None:
+        labels = np.empty((0,), dtype=np.int32)
+    labels_i = np.asarray(labels, dtype=np.int32)
+    return {
+        "labels": labels_i.tolist(),
+        "classes": list(getattr(seg, "classes", []) or []),
+    }
+
+
+def _infer(frame: PointCloudFrame) -> Tuple[DetectionResult, SegmentationResult]:
+    # NOTE:
+    # - Current Windows client uses DIANYUN_REMOTE_INFER to route here.
+    # - This server is expected to run in WSL with CUDA/torch installed.
+    #
+    enable_det = os.environ.get("DIANYUN_ENABLE_DET", "1") == "1"
+    enable_seg = os.environ.get("DIANYUN_ENABLE_SEG", "1") == "1"
+
+    det_model = _ensure_det() if enable_det else None
+    seg_pack = _ensure_seg() if enable_seg else None
+
+    if det_model is not None:
+        from mmdet3d.apis import inference_detector
+
+    pts = np.ascontiguousarray(frame.points_xyz, dtype=np.float32)
+
+    # The rope det_model is trained with a fixed point_cloud_range.
+    # If the incoming points are normalized differently (e.g. z exceeds 0.3),
+    # voxelization will drop most points and detection becomes empty.
+    det_range = (
+        float(os.environ.get("DIANYUN_DET_X_MIN", "-1.2")),
+        float(os.environ.get("DIANYUN_DET_Y_MIN", "-1.2")),
+        float(os.environ.get("DIANYUN_DET_Z_MIN", "-0.6")),
+        float(os.environ.get("DIANYUN_DET_X_MAX", "1.2")),
+        float(os.environ.get("DIANYUN_DET_Y_MAX", "1.2")),
+        float(os.environ.get("DIANYUN_DET_Z_MAX", "0.3")),
+    )
+    if os.environ.get("DIANYUN_DET_DISABLE_NORM", "0") != "1":
+        pts_det = _normalize_points_to_range(pts, target_range=det_range)
+    else:
+        pts_det = pts
+
+    # mmdet3d detectors can be extremely slow on very large point clouds.
+    # Downsample to a manageable size for real-time validation.
+    det_max_points = int(os.environ.get("DIANYUN_DET_MAX_POINTS", "120000"))
+    if det_max_points > 0 and int(pts_det.shape[0]) > det_max_points:
+        idx_det = np.random.choice(int(pts_det.shape[0]), det_max_points, replace=False)
+        pts_det = pts_det[idx_det]
+
+    if os.environ.get("DIANYUN_INFER_DEBUG", "0") == "1":
+        mn = pts_det.min(axis=0)
+        mx = pts_det.max(axis=0)
+        print(
+            f"[InferServer] det_input range x={mn[0]:.3f}..{mx[0]:.3f} y={mn[1]:.3f}..{mx[1]:.3f} z={mn[2]:.3f}..{mx[2]:.3f} n={pts_det.shape[0]}"
+        )
+
+    det = DetectionResult(boxes=[])
+    if det_model is not None:
+        import time
+        t0 = time.time()
+        det_res, _ = inference_detector(det_model, pts_det)
+        t1 = time.time()
+        if os.environ.get("DIANYUN_INFER_DEBUG", "0") == "1":
+            print(f"[InferServer] det_infer time: {(t1 - t0):.3f}s")
+
+        boxes: list[DefectBox] = []
+        try:
+            pred = det_res.pred_instances_3d
+            bboxes = pred.bboxes_3d.tensor.cpu().numpy() if hasattr(pred, "bboxes_3d") else np.zeros((0, 7), dtype=np.float32)
+            scores = pred.scores_3d.cpu().numpy() if hasattr(pred, "scores_3d") else np.zeros((bboxes.shape[0],), dtype=np.float32)
+            labels = pred.labels_3d.cpu().numpy() if hasattr(pred, "labels_3d") else np.zeros((bboxes.shape[0],), dtype=np.int64)
+
+            if os.environ.get("DIANYUN_INFER_DEBUG", "0") == "1":
+                if scores.size:
+                    print(
+                        f"[InferServer] det_raw: num={int(bboxes.shape[0])}, score=min={float(scores.min()):.4f} "
+                        f"p50={float(np.median(scores)):.4f} max={float(scores.max()):.4f}"
+                    )
+                else:
+                    print("[InferServer] det_raw: num=0")
+
+            type_map = {0: "磨损", 1: "断丝"}
+            for i in range(int(bboxes.shape[0])):
+                x, y, z, dx, dy, dz, _yaw = [float(v) for v in bboxes[i].tolist()]
+                conf = float(scores[i]) if i < len(scores) else 0.0
+                cls_id = int(labels[i]) if i < len(labels) else 0
+                boxes.append(
+                    DefectBox(
+                        defect_id=i + 1,
+                        defect_type=type_map.get(cls_id, f"cls_{cls_id}"),
+                        confidence=conf,
+                        center_xyz=(x, y, z),
+                        size_xyz=(dx, dy, dz),
+                    )
+                )
+        except Exception as e:
+            print(f"[InferServer] det_model parse error: {e}")
+
+        det = DetectionResult(boxes=boxes)
+
+    # DGT segmentation (point-wise). For performance, we run on a subsample and
+    # map back by indices. Unselected points will be background(0).
+    n = int(pts.shape[0])
+    labels_out = np.zeros((n,), dtype=np.int32)
+    seg = SegmentationResult(labels=labels_out, classes=["背景", "缺陷"])
+    if seg_pack is not None:
+        import torch
+
+        m = seg_pack["model"]
+        device = seg_pack["device"]
+        max_points = int(seg_pack["max_points"])
+
+        if n >= 10:
+            if n > max_points:
+                idx = np.random.choice(n, max_points, replace=False)
+            else:
+                idx = np.arange(n, dtype=np.int64)
+
+            pts_sampled = pts[idx]
+            pts_9 = np.concatenate([pts_sampled, np.zeros((pts_sampled.shape[0], 6), dtype=np.float32)], axis=1)
+            pts_tensor = torch.from_numpy(pts_9.astype(np.float32)).transpose(1, 0).unsqueeze(0).to(device)
+            with torch.no_grad():
+                seg_pred = m(pts_tensor)
+            pred_choice = seg_pred.data.max(1)[1].detach().cpu().numpy()[0].astype(np.int32)
+            # Map DGT's non-zero parts to defect(1)
+            labels_out[idx] = (pred_choice > 0).astype(np.int32)
+            seg = SegmentationResult(labels=labels_out, classes=["背景", "缺陷"])
+    return det, seg
+
+
 def main() -> int:
+    os.environ.setdefault("DIANYUN_INFER_DEBUG", "1")
+    os.environ.setdefault("DIANYUN_INFER_BIND", "0.0.0.0")
+    os.environ.setdefault("DIANYUN_INFER_PORT", "5566")
+    os.environ.setdefault("DIANYUN_REQ_QUEUE_MAX", "16")
+    os.environ.setdefault("DIANYUN_RES_QUEUE_MAX", "32")
+    os.environ.setdefault("DIANYUN_QUEUE_DROP", "reject")
+    os.environ.setdefault("DIANYUN_DET_AUTO_SELECT", "1")
+    os.environ.setdefault(
+        "DIANYUN_DET_CKPT",
+        "det_model/pretrained/best_Kitti metric_All_3D_AP40_epoch_75.pth",
+    )
+    os.environ.setdefault("DIANYUN_DET_DEVICE", "cuda:0")
+    os.environ.setdefault("DIANYUN_ENABLE_DET", "1")
+    os.environ.setdefault("DIANYUN_ENABLE_SEG", "1")
+    os.environ.setdefault("DIANYUN_SEG_CKPT", "DGT-wire-code/pretrained/model_DGT.t7")
+    os.environ.setdefault("DIANYUN_SEG_DEVICE", "cpu")
+    os.environ.setdefault("DIANYUN_SEG_MAX_POINTS", "20000")
+    os.environ.setdefault("DIANYUN_DET_MAX_POINTS", "120000")
+
     host = os.environ.get("DIANYUN_INFER_BIND", "0.0.0.0")
     port = int(os.environ.get("DIANYUN_INFER_PORT", "5566"))
     addr = f"tcp://{host}:{port}"
@@ -50,9 +658,24 @@ def main() -> int:
 
     print(f"[InferServer] Listening on {addr}")
     print("[InferServer] WSL side: uses CUDA/torch here. Windows should connect via tcp.")
+    print(f"[InferServer] DIANYUN_DET_CONFIG={os.environ.get('DIANYUN_DET_CONFIG')}")
+    print(f"[InferServer] DIANYUN_DET_CKPT={os.environ.get('DIANYUN_DET_CKPT')}")
+    print(f"[InferServer] DIANYUN_DET_DEVICE={os.environ.get('DIANYUN_DET_DEVICE')}")
+    print(f"[InferServer] DIANYUN_SEG_CKPT={os.environ.get('DIANYUN_SEG_CKPT')}")
+    print(f"[InferServer] DIANYUN_SEG_DEVICE={os.environ.get('DIANYUN_SEG_DEVICE')}")
+    print(f"[InferServer] DIANYUN_SEG_MAX_POINTS={os.environ.get('DIANYUN_SEG_MAX_POINTS')}")
+    print(f"[InferServer] DIANYUN_REQ_QUEUE_MAX={os.environ.get('DIANYUN_REQ_QUEUE_MAX')}")
+    print(f"[InferServer] DIANYUN_RES_QUEUE_MAX={os.environ.get('DIANYUN_RES_QUEUE_MAX')}")
+    print(f"[InferServer] DIANYUN_QUEUE_DROP={os.environ.get('DIANYUN_QUEUE_DROP')}")
 
-    det_mod = _ensure_det()
-    _ = det_mod
+    _ensure_worker_started()
+
+    # Avoid preloading models by default to reduce startup GPU memory pressure.
+    if os.environ.get("DIANYUN_PRELOAD_MODELS", "0") == "1":
+        if os.environ.get("DIANYUN_ENABLE_DET", "1") == "1":
+            _ = _ensure_det()
+        if os.environ.get("DIANYUN_ENABLE_SEG", "1") == "1":
+            _ = _ensure_seg()
 
     while True:
         header = sock.recv_json()
@@ -61,18 +684,70 @@ def main() -> int:
         pts_shape = tuple(header["points_shape"])
         points_xyz = np.frombuffer(pts_bytes, dtype=np.float32).reshape(pts_shape)
 
+        if os.environ.get("DIANYUN_INFER_DEBUG", "0") == "1":
+            try:
+                print(f"[InferServer] Received request: points_shape={pts_shape} n={int(points_xyz.shape[0])}")
+            except Exception:
+                pass
+
         intensity = None
         if header.get("has_intensity"):
             inten_bytes = sock.recv()
             intensity = np.frombuffer(inten_bytes, dtype=np.float32)
 
-        frame = PointCloudFrame(points_xyz=points_xyz, intensity=intensity, timestamp_ms=None)
+        op = str(header.get("op") or "").strip().lower()
+        request_id = int(header.get("request_id") or 0)
+        ts_ms = header.get("timestamp_ms")
+        timestamp_ms = int(ts_ms) if ts_ms is not None else None
 
+        if op == "enqueue":
+            task = _InferTask(
+                request_id=request_id,
+                points_xyz=points_xyz,
+                intensity=intensity,
+                timestamp_ms=timestamp_ms,
+            )
+            ack = _enqueue_task(task)
+            sock.send_json({"op": "enqueue", **ack})
+            continue
+
+        if op == "poll":
+            res = _poll_result()
+            if res is None:
+                sock.send_json({"op": "poll", "status": "empty"})
+                continue
+            out = dict(res.payload)
+            out["op"] = "poll"
+            out["status"] = "ok" if not res.error else "error"
+            out["request_id"] = int(res.request_id)
+            out["server_time_ms"] = int(res.server_time_ms)
+            if res.error:
+                out["error"] = str(res.error)
+            sock.send_json(out)
+            continue
+
+        # Legacy mode (backward compatible): synchronous infer per request.
+        frame = PointCloudFrame(points_xyz=points_xyz, intensity=intensity, timestamp_ms=timestamp_ms)
         try:
-            det = _ensure_det().run(frame)
-            sock.send_json(_det_to_payload(det))
+            det, seg = _infer(frame)
+            payload: Dict[str, Any] = {"request_id": request_id}
+            payload.update(_det_to_payload(det))
+            payload.update(_seg_to_payload(seg))
+
+            if os.environ.get("DIANYUN_INFER_DEBUG", "0") == "1":
+                try:
+                    print(
+                        f"[InferServer] Reply: boxes={len(det.boxes)} labels={int(len(seg.labels)) if seg.labels is not None else 0}"
+                    )
+                except Exception:
+                    pass
+            sock.send_json(payload)
         except Exception as e:
-            sock.send_json({"error": str(e), "boxes": []})
+            try:
+                print(f"[InferServer] infer error: {e}")
+            except Exception:
+                pass
+            sock.send_json({"error": str(e), "request_id": request_id, "boxes": [], "labels": [], "classes": []})
 
 
 if __name__ == "__main__":

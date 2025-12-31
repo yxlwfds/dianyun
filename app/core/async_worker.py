@@ -22,41 +22,142 @@ _SEGMENTATION_MODULE = None
 
 _REMOTE_CTX = None
 _REMOTE_REQ = None
+_REMOTE_REQ_ADDR = None
+_REMOTE_REQ_ID = 0
 
 
-def _remote_infer_detection(
+def _remote_infer_detection_and_segmentation(
     points_xyz: np.ndarray,
     intensity: Optional[np.ndarray],
-) -> DetectionResult:
+) -> Tuple[DetectionResult, SegmentationResult]:
     global _REMOTE_CTX, _REMOTE_REQ
+    global _REMOTE_REQ_ADDR, _REMOTE_REQ_ID
 
     host = os.environ.get("DIANYUN_INFER_HOST", "127.0.0.1")
     port = int(os.environ.get("DIANYUN_INFER_PORT", "5566"))
     addr = f"tcp://{host}:{port}"
 
-    if _REMOTE_CTX is None:
-        _REMOTE_CTX = zmq.Context.instance()
-    if _REMOTE_REQ is None:
+    def _reset_socket() -> None:
+        nonlocal addr
+        global _REMOTE_CTX, _REMOTE_REQ, _REMOTE_REQ_ADDR
+        if _REMOTE_CTX is None:
+            _REMOTE_CTX = zmq.Context.instance()
+        if _REMOTE_REQ is not None:
+            try:
+                _REMOTE_REQ.close(linger=0)
+            except Exception:
+                pass
         _REMOTE_REQ = _REMOTE_CTX.socket(zmq.REQ)
         _REMOTE_REQ.setsockopt(zmq.RCVTIMEO, 5000)
         _REMOTE_REQ.setsockopt(zmq.SNDTIMEO, 5000)
         _REMOTE_REQ.connect(addr)
+        _REMOTE_REQ_ADDR = addr
         print(f"[Worker] Remote infer enabled, connecting to {addr}...")
 
-    pts = np.ascontiguousarray(points_xyz, dtype=np.float32)
-    header: Dict[str, Any] = {
-        "points_shape": pts.shape,
-        "has_intensity": intensity is not None,
-    }
-    _REMOTE_REQ.send_json(header, flags=zmq.SNDMORE)
-    _REMOTE_REQ.send(pts.tobytes(), flags=zmq.SNDMORE if intensity is not None else 0)
-    if intensity is not None:
-        inten = np.ascontiguousarray(intensity, dtype=np.float32)
-        _REMOTE_REQ.send(inten.tobytes())
+    if _REMOTE_CTX is None or _REMOTE_REQ is None or _REMOTE_REQ_ADDR != addr:
+        _reset_socket()
 
-    resp = _REMOTE_REQ.recv_json()
+    assert _REMOTE_REQ is not None
+
+    pts = np.ascontiguousarray(points_xyz, dtype=np.float32)
+    use_queue_proto = os.environ.get("DIANYUN_REMOTE_QUEUE_PROTO", "1") == "1"
+
+    poll_wait_ms = int(os.environ.get("DIANYUN_REMOTE_POLL_WAIT_MS", "80"))
+    poll_interval_ms = int(os.environ.get("DIANYUN_REMOTE_POLL_INTERVAL_MS", "15"))
+    enqueue_retry = int(os.environ.get("DIANYUN_REMOTE_ENQUEUE_RETRY", "3"))
+
+    def _poll_once() -> Dict[str, Any]:
+        poll_header: Dict[str, Any] = {
+            "op": "poll",
+            "points_shape": (0, 3),
+            "has_intensity": False,
+        }
+        _REMOTE_REQ.send_json(poll_header, flags=zmq.SNDMORE)
+        _REMOTE_REQ.send(b"")
+        r = _REMOTE_REQ.recv_json()
+        return r if isinstance(r, dict) else {"status": "error", "error": "bad_resp"}
+
+    try:
+        if use_queue_proto:
+            _REMOTE_REQ_ID += 1
+            rid = int(_REMOTE_REQ_ID)
+            # Try to enqueue; if queue full, poll to drain results then retry (bounded).
+            last_ack: Any = None
+            for attempt in range(max(enqueue_retry, 1)):
+                header: Dict[str, Any] = {
+                    "op": "enqueue",
+                    "request_id": rid,
+                    "timestamp_ms": int(time.time() * 1000),
+                    "points_shape": pts.shape,
+                    "has_intensity": intensity is not None,
+                }
+                _REMOTE_REQ.send_json(header, flags=zmq.SNDMORE)
+                _REMOTE_REQ.send(pts.tobytes(), flags=zmq.SNDMORE if intensity is not None else 0)
+                if intensity is not None:
+                    inten = np.ascontiguousarray(intensity, dtype=np.float32)
+                    _REMOTE_REQ.send(inten.tobytes())
+                last_ack = _REMOTE_REQ.recv_json()
+                if isinstance(last_ack, dict) and last_ack.get("status") == "rejected":
+                    # Drain one result and retry.
+                    _ = _poll_once()
+                    continue
+                break
+
+            if isinstance(last_ack, dict) and last_ack.get("status") == "rejected":
+                raise RuntimeError(
+                    f"Remote enqueue rejected: reason={last_ack.get('reason')} queue_len={last_ack.get('queue_len')}"
+                )
+
+            if os.environ.get("DIANYUN_REMOTE_DEBUG", "0") == "1":
+                if isinstance(last_ack, dict):
+                    try:
+                        print(
+                            f"[Worker] Remote enqueue: status={last_ack.get('status')} queue_len={last_ack.get('queue_len')} dropped={last_ack.get('dropped')}"
+                        )
+                    except Exception:
+                        pass
+
+            # Poll in a short window to avoid returning empty too often.
+            t_end = time.time() + (max(poll_wait_ms, 0) / 1000.0)
+            resp: Any = {"status": "empty"}
+            while time.time() <= t_end:
+                resp = _poll_once()
+                if isinstance(resp, dict) and resp.get("status") != "empty":
+                    break
+                if poll_interval_ms > 0:
+                    time.sleep(poll_interval_ms / 1000.0)
+
+            if isinstance(resp, dict) and resp.get("status") == "empty":
+                return DetectionResult(boxes=[]), SegmentationResult(labels=np.empty((0,), dtype=np.int32), classes=[])
+        else:
+            header = {
+                "points_shape": pts.shape,
+                "has_intensity": intensity is not None,
+            }
+            _REMOTE_REQ.send_json(header, flags=zmq.SNDMORE)
+            _REMOTE_REQ.send(pts.tobytes(), flags=zmq.SNDMORE if intensity is not None else 0)
+            if intensity is not None:
+                inten = np.ascontiguousarray(intensity, dtype=np.float32)
+                _REMOTE_REQ.send(inten.tobytes())
+            resp = _REMOTE_REQ.recv_json()
+    except Exception as e:
+        # REQ/REP can get stuck after a timeout; reset socket for stability.
+        try:
+            print(f"[Worker] Remote infer socket error, resetting: {e}")
+        except Exception:
+            pass
+        _reset_socket()
+        raise
     if isinstance(resp, dict) and resp.get("error"):
         raise RuntimeError(f"Remote inference error: {resp.get('error')}")
+
+    if os.environ.get("DIANYUN_REMOTE_DEBUG", "0") == "1":
+        try:
+            boxes_len = len(resp.get("boxes", [])) if isinstance(resp, dict) else -1
+            labels_len = len(resp.get("labels", [])) if isinstance(resp, dict) else -1
+            print(f"[Worker] Remote resp summary: boxes={boxes_len}, labels={labels_len}, keys={list(resp.keys()) if isinstance(resp, dict) else type(resp)}")
+        except Exception:
+            pass
 
     boxes_in = resp.get("boxes", []) if isinstance(resp, dict) else []
     boxes: list[DefectBox] = []
@@ -78,7 +179,14 @@ def _remote_infer_detection(
                 ),
             )
         )
-    return DetectionResult(boxes=boxes)
+
+    det = DetectionResult(boxes=boxes)
+
+    labels_in = resp.get("labels", []) if isinstance(resp, dict) else []
+    classes_in = resp.get("classes", []) if isinstance(resp, dict) else []
+    labels = np.asarray(labels_in, dtype=np.int32)
+    seg = SegmentationResult(labels=labels, classes=list(classes_in) if classes_in else [])
+    return det, seg
 
 def run_detection_and_segmentation(
     points_xyz: np.ndarray,
@@ -101,21 +209,24 @@ def run_detection_and_segmentation(
     else:
         use_remote = remote_env == "1"
 
-    # Initialize or reuse DetectionModule (local) unless remote is enabled
-    if not use_remote and _DETECTION_MODULE is None:
+    if use_remote:
+        print("[Worker] Running remote detection+segmentation...")
+        det, seg = _remote_infer_detection_and_segmentation(points_xyz, intensity)
+        print("[Worker] Inference task completed.")
+        return det, seg
+
+    # Initialize or reuse DetectionModule (local)
+    if _DETECTION_MODULE is None:
         print("[Worker] Initializing DetectionModule...")
         _DETECTION_MODULE = DetectionModule(DetectionConfig(**det_cfg))
-    
-    # Initialize or reuse SegmentationModule
+
+    # Initialize or reuse SegmentationModule (local)
     if _SEGMENTATION_MODULE is None:
         print("[Worker] Initializing SegmentationModule...")
         _SEGMENTATION_MODULE = SegmentationModule(SegmentationConfig(**seg_cfg))
 
     print("[Worker] Running detection...")
-    if use_remote:
-        det = _remote_infer_detection(points_xyz, intensity)
-    else:
-        det = _DETECTION_MODULE.run(frame)
+    det = _DETECTION_MODULE.run(frame)
     print("[Worker] Running segmentation...")
     seg = _SEGMENTATION_MODULE.run(frame, det)
 

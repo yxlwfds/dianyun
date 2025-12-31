@@ -146,6 +146,15 @@ class MainWindow(QMainWindow):
     def _on_module_changed(self, idx: int) -> None:
         self._module_index = int(idx)
 
+        if self._module_index == 2:
+            self._ui.table.setHorizontalHeaderLabels(
+                ["类别ID", "类别", "点数", "占比"]
+            )
+        else:
+            self._ui.table.setHorizontalHeaderLabels(
+                ["缺陷ID", "类型", "置信度", "位置(x,y,z)"]
+            )
+
     def _on_exposure_changed(self, v: int) -> None:
         _ = v
 
@@ -203,6 +212,8 @@ class MainWindow(QMainWindow):
             pts = self._latest_pre.points_xyz
 
         labels = self._latest_seg.labels if self._latest_seg is not None else None
+        if labels is not None and int(labels.shape[0]) != int(pts.shape[0]):
+            labels = None
         boxes = self._latest_det.boxes if self._latest_det is not None else None
 
         self._ui.pc_view.set_pointcloud(pts, labels=labels, boxes=boxes)
@@ -214,14 +225,49 @@ class MainWindow(QMainWindow):
         self._ui.stats_density.setText(f"点云密度：{density:,.2f} pts/单位体积")
 
         self._ui.metric_points.setText(f"总点数：{pts.shape[0]:,}")
-        self._ui.metric_defects.setText(
-            f"缺陷数量：{len(boxes) if boxes is not None else 0}"
-        )
+
+        if self._module_index == 2:
+            defect_points = 0
+            if labels is not None:
+                defect_points = int(np.sum(np.asarray(labels, dtype=np.int32) > 0))
+            self._ui.metric_defects.setText(f"缺陷点数：{defect_points:,}")
+        else:
+            self._ui.metric_defects.setText(
+                f"缺陷数量：{len(boxes) if boxes is not None else 0}"
+            )
 
         self._refresh_table()
         self._append_log_once_per_second()
 
     def _refresh_table(self) -> None:
+        if self._module_index == 2:
+            if self._latest_seg is None or self._latest_pre is None:
+                self._ui.table.setRowCount(0)
+                return
+
+            pts = self._latest_pre.points_xyz
+            labels = self._latest_seg.labels
+            if labels is None or int(labels.shape[0]) != int(pts.shape[0]):
+                self._ui.table.setRowCount(0)
+                return
+
+            classes = getattr(self._latest_seg, "classes", None)
+            if not classes:
+                classes = ["背景", "缺陷"]
+
+            labels_i = np.asarray(labels, dtype=np.int32)
+            total = int(labels_i.shape[0])
+            rows = len(classes)
+            self._ui.table.setRowCount(rows)
+            for cid, cname in enumerate(classes):
+                cnt = int(np.sum(labels_i == cid))
+                ratio = (float(cnt) / float(total)) if total > 0 else 0.0
+                self._ui.table.setItem(cid, 0, QTableWidgetItem(str(cid)))
+                self._ui.table.setItem(cid, 1, QTableWidgetItem(str(cname)))
+                self._ui.table.setItem(cid, 2, QTableWidgetItem(f"{cnt:,}"))
+                self._ui.table.setItem(cid, 3, QTableWidgetItem(f"{ratio:.2%}"))
+            return
+
         if self._latest_det is None:
             self._ui.table.setRowCount(0)
             return

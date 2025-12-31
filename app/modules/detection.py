@@ -23,6 +23,11 @@ class DetectionConfig:
     max_defects: int = 6
     model_path: str = "DGT-wire-code/pretrained/model.partseg.t7"
     device: str = "cuda" if (torch is not None and torch.cuda.is_available()) else "cpu"
+    max_points: int = 65536
+    min_defect_points: int = 5
+    min_cluster_points: int = 10
+    min_confidence: float = 0.2
+    bbox_padding: float = 0.05
 
 
 class DetectionModule:
@@ -191,8 +196,8 @@ class DetectionModule:
                 # CRITICAL: Attention mechanism is O(N^2). 
                 # 50k+ points requires ~44GB VRAM.
                 # Downsample to a manageable size (e.g., 16384 points for 24GB VRAM)
-                max_points = 16384
-                if pts.shape[0] > max_points:
+                max_points = int(self._cfg.max_points)
+                if max_points > 0 and pts.shape[0] > max_points:
                     indices = np.random.choice(pts.shape[0], max_points, replace=False)
                     pts_sampled = pts[indices]
                 else:
@@ -228,7 +233,8 @@ class DetectionModule:
                 defect_pts = pts_sampled[defect_mask]
                 
                 boxes: list[DefectBox] = []
-                if defect_pts.shape[0] > 10:
+                min_defect_points = int(self._cfg.min_defect_points)
+                if defect_pts.shape[0] > min_defect_points:
                     # Simple clustering: group points by proximity
                     # For a more robust solution, use DBSCAN or similar.
                     # Here we'll do a basic bounding box around detected defect clusters.
@@ -237,13 +243,13 @@ class DetectionModule:
                     # We'll just take the overall bounds of detected points for now
                     # or split by X-axis if it's a long rope.
                     
-                    min_pts_per_cluster = 20
+                    min_pts_per_cluster = int(self._cfg.min_cluster_points)
                     if defect_pts.shape[0] >= min_pts_per_cluster:
                         # Calculate bounding box
                         c_min = defect_pts.min(axis=0)
                         c_max = defect_pts.max(axis=0)
                         center = (c_min + c_max) / 2.0
-                        size = (c_max - c_min) + 0.05 # Add small padding
+                        size = (c_max - c_min) + float(self._cfg.bbox_padding) # Add small padding
                         
                         # Determine type based on most frequent label in this cluster
                         labels_in_cluster = pred_np[defect_mask]
@@ -253,16 +259,21 @@ class DetectionModule:
                         
                         conf = float(torch.softmax(seg_pred, dim=1).max(dim=1)[0][0, defect_mask].mean().cpu().item())
 
-                        boxes.append(
-                            DefectBox(
-                                defect_id=self._next_id,
-                                defect_type=defect_type,
-                                confidence=conf,
-                                center_xyz=(float(center[0]), float(center[1]), float(center[2])),
-                                size_xyz=(float(size[0]), float(size[1]), float(size[2])),
+                        if conf >= float(self._cfg.min_confidence):
+                            boxes.append(
+                                DefectBox(
+                                    defect_id=self._next_id,
+                                    defect_type=defect_type,
+                                    confidence=conf,
+                                    center_xyz=(float(center[0]), float(center[1]), float(center[2])),
+                                    size_xyz=(float(size[0]), float(size[1]), float(size[2])),
+                                )
                             )
-                        )
-                        self._next_id += 1
+                            self._next_id += 1
+
+                max_defects = int(self._cfg.max_defects)
+                if max_defects > 0:
+                    boxes = boxes[:max_defects]
 
                 print(f"Inference completed. Detected {len(boxes)} defects from {pts_sampled.shape[0]} points.")
                 return DetectionResult(boxes=boxes)
