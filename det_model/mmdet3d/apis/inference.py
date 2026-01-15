@@ -153,7 +153,81 @@ def inference_detector(model: nn.Module,
         pcds_list = [pcds]
         is_batch = False
 
-    cfg = model.cfg
+    cfg = getattr(model, 'cfg', None)
+    if cfg is None:
+        raise AttributeError('model has no cfg')
+
+    def _deep_find_pipeline(obj, max_depth: int = 8):
+        visited = set()
+
+        def _as_dict(x):
+            if isinstance(x, dict):
+                return x
+            if hasattr(x, 'to_dict') and callable(getattr(x, 'to_dict')):
+                try:
+                    return x.to_dict()
+                except Exception:
+                    return None
+            return None
+
+        def _rec(x, depth: int):
+            if x is None or depth > max_depth:
+                return None
+
+            try:
+                x_id = id(x)
+                if x_id in visited:
+                    return None
+                visited.add(x_id)
+            except Exception:
+                pass
+
+            if isinstance(x, dict):
+                if 'pipeline' in x and x.get('pipeline', None) is not None:
+                    return x.get('pipeline')
+
+                for k in ('dataset', 'datasets', 'train', 'val', 'test'):
+                    if k in x:
+                        found = _rec(x.get(k), depth + 1)
+                        if found is not None:
+                            return found
+
+                for _, v in x.items():
+                    found = _rec(v, depth + 1)
+                    if found is not None:
+                        return found
+                return None
+
+            if isinstance(x, (list, tuple)):
+                for v in x:
+                    found = _rec(v, depth + 1)
+                    if found is not None:
+                        return found
+                return None
+
+            as_dict = _as_dict(x)
+            if as_dict is not None:
+                return _rec(as_dict, depth + 1)
+
+            for attr in ('pipeline', ):
+                try:
+                    v = getattr(x, attr, None)
+                except Exception:
+                    v = None
+                if v is not None:
+                    return v
+
+            for attr in ('dataset', 'datasets', 'train', 'val', 'test'):
+                try:
+                    v = getattr(x, attr, None)
+                except Exception:
+                    v = None
+                found = _rec(v, depth + 1)
+                if found is not None:
+                    return found
+            return None
+
+        return _rec(obj, 0)
 
     # Compat: mmdet3d/mmengine config layout differs across versions.
     # New versions: cfg.test_dataloader.dataset.pipeline
@@ -239,6 +313,20 @@ def inference_detector(model: nn.Module,
     if test_pipeline_cfg is None:
         try:
             test_pipeline_cfg = deepcopy(cfg.get('test_pipeline', None)) if isinstance(cfg, dict) else None
+        except Exception:
+            test_pipeline_cfg = None
+
+    if test_pipeline_cfg is None:
+        try:
+            deep = _deep_find_pipeline(dataset_cfg)
+            test_pipeline_cfg = deepcopy(deep) if deep is not None else None
+        except Exception:
+            test_pipeline_cfg = None
+
+    if test_pipeline_cfg is None:
+        try:
+            deep = _deep_find_pipeline(cfg)
+            test_pipeline_cfg = deepcopy(deep) if deep is not None else None
         except Exception:
             test_pipeline_cfg = None
     if test_pipeline_cfg is None:
@@ -329,9 +417,9 @@ def inference_detector(model: nn.Module,
                         f'type(model.val_step)={type(val_step)!r}')
 
     if not is_batch:
-        return results[0], data[0]
+        return results[0]
     else:
-        return results, data
+        return results
 
 
 def inference_multi_modality_detector(model: nn.Module,
@@ -369,7 +457,11 @@ def inference_multi_modality_detector(model: nn.Module,
         imgs = [imgs]
         is_batch = False
 
-    cfg = model.cfg
+    cfg = getattr(model, 'cfg', None)
+    if not isinstance(cfg, Config):
+        raise TypeError(
+            'model.cfg must be an mmengine.Config for inference. '
+            f'Got type(model.cfg)={type(cfg)!r}.')
 
     # build the data pipeline
     test_pipeline = deepcopy(cfg.test_dataloader.dataset.pipeline)
@@ -435,7 +527,24 @@ def inference_multi_modality_detector(model: nn.Module,
 
     # forward the model
     with torch.no_grad():
-        results = model.test_step(collate_data)
+        test_step = getattr(model, 'test_step', None)
+        if callable(test_step):
+            results = test_step(collate_data)
+        else:
+            cls_test_step = getattr(type(model), 'test_step', None)
+            if callable(cls_test_step):
+                results = cls_test_step(model, collate_data)
+            else:
+                val_step = getattr(model, 'val_step', None)
+                if callable(val_step):
+                    results = val_step(collate_data)
+                else:
+                    raise TypeError(
+                        'Model step is not callable. '
+                        f'type(model)={type(model)!r}, '
+                        f'type(model.test_step)={type(test_step)!r}, '
+                        f'type(type(model).test_step)={type(cls_test_step)!r}, '
+                        f'type(model.val_step)={type(val_step)!r}')
 
     if not is_batch:
         return results[0]
@@ -470,7 +579,11 @@ def inference_mono_3d_detector(model: nn.Module,
         imgs = [imgs]
         is_batch = False
 
-    cfg = model.cfg
+    cfg = getattr(model, 'cfg', None)
+    if not isinstance(cfg, Config):
+        raise TypeError(
+            'model.cfg must be an mmengine.Config for inference. '
+            f'Got type(model.cfg)={type(cfg)!r}.')
 
     # build the data pipeline
     test_pipeline = deepcopy(cfg.test_dataloader.dataset.pipeline)
@@ -505,7 +618,24 @@ def inference_mono_3d_detector(model: nn.Module,
 
     # forward the model
     with torch.no_grad():
-        results = model.test_step(collate_data)
+        test_step = getattr(model, 'test_step', None)
+        if callable(test_step):
+            results = test_step(collate_data)
+        else:
+            cls_test_step = getattr(type(model), 'test_step', None)
+            if callable(cls_test_step):
+                results = cls_test_step(model, collate_data)
+            else:
+                val_step = getattr(model, 'val_step', None)
+                if callable(val_step):
+                    results = val_step(collate_data)
+                else:
+                    raise TypeError(
+                        'Model step is not callable. '
+                        f'type(model)={type(model)!r}, '
+                        f'type(model.test_step)={type(test_step)!r}, '
+                        f'type(type(model).test_step)={type(cls_test_step)!r}, '
+                        f'type(model.val_step)={type(val_step)!r}')
 
     if not is_batch:
         return results[0]
@@ -532,7 +662,11 @@ def inference_segmentor(model: nn.Module, pcds: PointsType):
         pcds = [pcds]
         is_batch = False
 
-    cfg = model.cfg
+    cfg = getattr(model, 'cfg', None)
+    if not isinstance(cfg, Config):
+        raise TypeError(
+            'model.cfg must be an mmengine.Config for inference. '
+            f'Got type(model.cfg)={type(cfg)!r}.')
 
     # build the data pipeline
     test_pipeline = deepcopy(cfg.test_dataloader.dataset.pipeline)
@@ -555,7 +689,24 @@ def inference_segmentor(model: nn.Module, pcds: PointsType):
 
     # forward the model
     with torch.no_grad():
-        results = model.test_step(collate_data)
+        test_step = getattr(model, 'test_step', None)
+        if callable(test_step):
+            results = test_step(collate_data)
+        else:
+            cls_test_step = getattr(type(model), 'test_step', None)
+            if callable(cls_test_step):
+                results = cls_test_step(model, collate_data)
+            else:
+                val_step = getattr(model, 'val_step', None)
+                if callable(val_step):
+                    results = val_step(collate_data)
+                else:
+                    raise TypeError(
+                        'Model step is not callable. '
+                        f'type(model)={type(model)!r}, '
+                        f'type(model.test_step)={type(test_step)!r}, '
+                        f'type(type(model).test_step)={type(cls_test_step)!r}, '
+                        f'type(model.val_step)={type(val_step)!r}')
 
     if not is_batch:
         return results[0], data[0]

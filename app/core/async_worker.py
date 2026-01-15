@@ -65,6 +65,7 @@ def _remote_infer_detection_and_segmentation(
     poll_wait_ms = int(os.environ.get("DIANYUN_REMOTE_POLL_WAIT_MS", "80"))
     poll_interval_ms = int(os.environ.get("DIANYUN_REMOTE_POLL_INTERVAL_MS", "15"))
     enqueue_retry = int(os.environ.get("DIANYUN_REMOTE_ENQUEUE_RETRY", "3"))
+    poll_timeout_ms = int(os.environ.get("DIANYUN_REMOTE_TIMEOUT_MS", "30000"))
 
     def _poll_once() -> Dict[str, Any]:
         poll_header: Dict[str, Any] = {
@@ -108,7 +109,7 @@ def _remote_infer_detection_and_segmentation(
                     f"Remote enqueue rejected: reason={last_ack.get('reason')} queue_len={last_ack.get('queue_len')}"
                 )
 
-            if os.environ.get("DIANYUN_REMOTE_DEBUG", "0") == "1":
+            if os.environ.get("DIANYUN_REMOTE_DEBUG", "1") == "1":
                 if isinstance(last_ack, dict):
                     try:
                         print(
@@ -117,17 +118,39 @@ def _remote_infer_detection_and_segmentation(
                     except Exception:
                         pass
 
-            # Poll in a short window to avoid returning empty too often.
-            t_end = time.time() + (max(poll_wait_ms, 0) / 1000.0)
+            # Poll until result is ready or timeout.
+            # NOTE: server-side det/seg can take seconds; a too-small poll window
+            # will make UI appear as "缺陷数量=0" even when server has boxes.
+            t_end_fast = time.time() + (max(poll_wait_ms, 0) / 1000.0)
+            t_end = time.time() + (max(poll_timeout_ms, 0) / 1000.0)
             resp: Any = {"status": "empty"}
             while time.time() <= t_end:
                 resp = _poll_once()
                 if isinstance(resp, dict) and resp.get("status") != "empty":
-                    break
+                    # If server includes request_id, prefer matching current rid.
+                    resp_rid = int(resp.get("request_id") or 0) if isinstance(resp, dict) else 0
+                    if resp_rid in (0, rid):
+                        break
+                    # Out-of-order result: keep polling for current rid.
+                    # (In current UI implementation, requests are serialized so
+                    # this should be rare.)
+                    if os.environ.get("DIANYUN_REMOTE_DEBUG", "1") == "1":
+                        try:
+                            print(f"[Worker] Remote poll got other request_id={resp_rid}, waiting for rid={rid}")
+                        except Exception:
+                            pass
                 if poll_interval_ms > 0:
                     time.sleep(poll_interval_ms / 1000.0)
+                # Backward compatibility: keep original short-wait semantics when timeout is 0.
+                if poll_timeout_ms <= 0 and time.time() > t_end_fast:
+                    break
 
             if isinstance(resp, dict) and resp.get("status") == "empty":
+                # Log timeout warning to help troubleshooting
+                if poll_timeout_ms > 0 and time.time() > t_end:
+                    print(f"[Worker] Remote poll TIMEOUT after {poll_timeout_ms}ms! Returning empty result.")
+                    print("[Worker] Please check if 'wsl_infer_server.py' is running and healthy.")
+
                 # IMPORTANT: return labels with the same length as input points.
                 # UI will drop labels if shape mismatches point count.
                 empty_labels = np.zeros((int(pts.shape[0]),), dtype=np.int32)
@@ -154,7 +177,7 @@ def _remote_infer_detection_and_segmentation(
     if isinstance(resp, dict) and resp.get("error"):
         raise RuntimeError(f"Remote inference error: {resp.get('error')}")
 
-    if os.environ.get("DIANYUN_REMOTE_DEBUG", "0") == "1":
+    if os.environ.get("DIANYUN_REMOTE_DEBUG", "1") == "1":
         try:
             boxes_len = len(resp.get("boxes", [])) if isinstance(resp, dict) else -1
             labels_len = len(resp.get("labels", [])) if isinstance(resp, dict) else -1
@@ -188,7 +211,7 @@ def _remote_infer_detection_and_segmentation(
     labels_in = resp.get("labels", []) if isinstance(resp, dict) else []
     classes_in = resp.get("classes", []) if isinstance(resp, dict) else []
     labels = np.asarray(labels_in, dtype=np.int32)
-    if os.environ.get("DIANYUN_REMOTE_DEBUG", "0") == "1":
+    if os.environ.get("DIANYUN_REMOTE_DEBUG", "1") == "1":
         try:
             nonzero = int(np.count_nonzero(labels)) if labels is not None else 0
             print(f"[Worker] Remote labels stats: len={int(labels.shape[0]) if labels is not None else 0} nonzero={nonzero}")

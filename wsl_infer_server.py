@@ -14,6 +14,45 @@ from app.core.types import DefectBox, DetectionResult, PointCloudFrame, Segmenta
 import sys
 
 
+def _cfg_has_test_pipeline(cfg: Any) -> bool:
+    # We consider it valid if inference_detector() can find any of these.
+    try:
+        td = getattr(cfg, "test_dataloader", None)
+        if td is not None and getattr(td, "dataset", None) is not None:
+            ds = getattr(td, "dataset", None)
+            if getattr(ds, "pipeline", None) is not None:
+                return True
+    except Exception:
+        pass
+    try:
+        vd = getattr(cfg, "val_dataloader", None)
+        if vd is not None and getattr(vd, "dataset", None) is not None:
+            ds = getattr(vd, "dataset", None)
+            if getattr(ds, "pipeline", None) is not None:
+                return True
+    except Exception:
+        pass
+
+    try:
+        data = getattr(cfg, "data", None)
+        if data is not None:
+            test_cfg = getattr(data, "test", None)
+            if test_cfg is not None and getattr(test_cfg, "pipeline", None) is not None:
+                return True
+            val_cfg = getattr(data, "val", None)
+            if val_cfg is not None and getattr(val_cfg, "pipeline", None) is not None:
+                return True
+    except Exception:
+        pass
+
+    try:
+        if getattr(cfg, "test_pipeline", None) is not None:
+            return True
+    except Exception:
+        pass
+    return False
+
+
 _DET: Optional[object] = None
 _DET_LOCK = threading.Lock()
 
@@ -305,6 +344,24 @@ def _ensure_worker_started() -> None:
                     server_time_ms=int(time.time() * 1000),
                 )
             except Exception as e:
+                # Enhance error logging for troubleshooting
+                err_str = str(e)
+                if "out of memory" in err_str.lower():
+                    print(f"[InferServer] CRITICAL: CUDA OOM detected! {err_str}", flush=True)
+                    try:
+                        import torch
+                        if torch.cuda.is_available():
+                            torch.cuda.empty_cache()
+                    except Exception:
+                        pass
+                else:
+                    print(f"[InferServer] Worker task failed: {err_str}", flush=True)
+                    try:
+                        import traceback
+                        traceback.print_exc()
+                    except Exception:
+                        pass
+
                 res = _InferResult(
                     request_id=task.request_id,
                     payload={"boxes": [], "labels": [], "classes": []},
@@ -592,8 +649,9 @@ def _ensure_det():
                 raise FileNotFoundError(f"det_model checkpoint not found: {ckpt_abs}")
 
             det_cfg = str(det_cfg or "").strip()
-            auto_select = os.environ.get("DIANYUN_DET_AUTO_SELECT", "1") == "1"
-            if auto_select and not det_cfg:
+            # Hardcode: always auto-select when DIANYUN_DET_CONFIG is not provided.
+            # This avoids mismatches between checkpoint and config in deployment.
+            if not det_cfg:
                 cfg_abs, _stats = _auto_select_det_config(repo_root=repo_root, ckpt_abs=ckpt_abs)
             else:
                 cfg_abs = os.path.join(repo_root, det_cfg)
@@ -603,12 +661,47 @@ def _ensure_det():
 
             print(f"[InferServer] Loading det_model: cfg={cfg_abs}, ckpt={ckpt_abs}, device={device}")
             try:
-                _DET = init_model(cfg_abs, ckpt_abs, device=device)
+                from mmengine.config import Config
+
+                det_cfg_obj: Any = Config.fromfile(cfg_abs)
+                if not _cfg_has_test_pipeline(det_cfg_obj):
+                    rope_dataset_abs = os.path.join(repo_root, "det_model", "configs", "rope", "rope_dataset.py")
+                    if os.path.exists(rope_dataset_abs):
+                        rope_dataset_obj: Any = Config.fromfile(rope_dataset_abs)
+
+                        # Merge only missing keys to keep the selected model definition.
+                        merged = det_cfg_obj.copy()
+                        for k in (
+                            "train_dataloader",
+                            "val_dataloader",
+                            "test_dataloader",
+                            "train_pipeline",
+                            "test_pipeline",
+                            "eval_pipeline",
+                            "dataset_type",
+                            "data_root",
+                            "class_names",
+                            "metainfo",
+                            "input_modality",
+                        ):
+                            try:
+                                if getattr(merged, k, None) is None and getattr(rope_dataset_obj, k, None) is not None:
+                                    setattr(merged, k, getattr(rope_dataset_obj, k))
+                            except Exception:
+                                pass
+
+                        det_cfg_obj = merged
+                        print(
+                            "[InferServer] det_model cfg missing test pipeline; "
+                            f"auto-merged rope_dataset.py into cfg={cfg_abs}"
+                        )
+
+                _DET = init_model(det_cfg_obj, ckpt_abs, device=device)
             except RuntimeError as e:
                 msg = str(e)
                 if ("out of memory" in msg.lower()) and os.environ.get("DIANYUN_DET_FALLBACK_CPU", "1") == "1":
                     print(f"[InferServer] det_model CUDA OOM, falling back to CPU: {e}")
-                    _DET = init_model(cfg_abs, ckpt_abs, device="cpu")
+                    _DET = init_model(det_cfg_obj, ckpt_abs, device="cpu")
                 else:
                     raise
 
@@ -681,6 +774,13 @@ def _ensure_seg():
 
             repo_root = os.path.abspath(os.path.dirname(__file__))
             sys.path.insert(0, os.path.join(repo_root, "DGT-wire-code"))
+
+            try:
+                import torch
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+            except Exception:
+                pass
 
             import torch
             import model as dgt_model
@@ -873,7 +973,7 @@ def _infer(frame: PointCloudFrame) -> Tuple[DetectionResult, SegmentationResult]
         t1 = time.time()
         _dbg(1, "[InferServer] det_infer begin")
         try:
-            det_res, _ = inference_detector(det_model, pts_det)
+            det_res = inference_detector(det_model, pts_det)
         except Exception as e:
             _dbg(1, f"[InferServer] det_infer exception: {e}")
             try:
@@ -967,10 +1067,18 @@ def _infer(frame: PointCloudFrame) -> Tuple[DetectionResult, SegmentationResult]
     seg = SegmentationResult(labels=labels_out, classes=["背景", "缺陷"])
     if seg_pack is not None:
         import torch
+        import time
 
         m = seg_pack["model"]
         device = seg_pack["device"]
         max_points = int(seg_pack["max_points"])
+
+        t_seg0 = time.time()
+        try:
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+        except Exception:
+            pass
 
         if n >= 10:
             if n > max_points:
@@ -987,6 +1095,15 @@ def _infer(frame: PointCloudFrame) -> Tuple[DetectionResult, SegmentationResult]
             # Map DGT's non-zero parts to defect(1)
             labels_out[idx] = (pred_choice > 0).astype(np.int32)
             seg = SegmentationResult(labels=labels_out, classes=["背景", "缺陷"])
+
+        try:
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+        except Exception:
+            pass
+        t_seg1 = time.time()
+        _dbg(1, f"[InferServer] seg_infer end time={(t_seg1 - t_seg0):.3f}s device={device}")
+
     return det, seg
 
 
@@ -1011,7 +1128,7 @@ def main() -> int:
     os.environ.setdefault("DIANYUN_ENABLE_DET", "1")
     os.environ.setdefault("DIANYUN_ENABLE_SEG", "1")
     os.environ.setdefault("DIANYUN_SEG_CKPT", "DGT-wire-code/pretrained/model_DGT.t7")
-    os.environ.setdefault("DIANYUN_SEG_DEVICE", "cpu")
+    os.environ.setdefault("DIANYUN_SEG_DEVICE", "cuda:0")
     os.environ.setdefault("DIANYUN_SEG_MAX_POINTS", "20000")
     os.environ.setdefault("DIANYUN_DET_MAX_POINTS", "120000")
 

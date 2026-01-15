@@ -34,7 +34,7 @@ def main(args):
     # build the model from a config file and a checkpoint file
     model = init_model(args.config, args.checkpoint, device=args.device)
     # test a single point cloud file
-    model_result, _ = inference_detector(model, args.pcd)
+    model_result = inference_detector(model, args.pcd)
     # filter the 3d bboxes whose scores > 0.5
     if 'pts_bbox' in model_result[0].keys():
         pred_bboxes = model_result[0]['pts_bbox']['boxes_3d'].numpy()

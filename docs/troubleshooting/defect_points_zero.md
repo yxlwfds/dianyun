@@ -51,6 +51,18 @@
 - 确认远程推理服务是否启动、地址是否正确
 - 临时强制本地/远程的开关：检查环境变量 `DIANYUN_REMOTE_INFER`
 
+另外一个非常常见的原因是：
+- 远程推理使用队列协议（`DIANYUN_REMOTE_QUEUE_PROTO=1`）时，客户端会先 `enqueue` 再 `poll` 获取结果
+- 如果客户端 `poll` 等待窗口过短（例如默认只等 `80ms`），而服务端一次推理需要 `6-8s`，客户端会误判“没有结果”并返回空：
+  - `DetectionResult.boxes=[]`
+  - `SegmentationResult.labels` 全 0
+  - UI 就会显示 `缺陷数量：0` 或 `缺陷点数：0`
+
+处理建议：
+- 增大客户端等待超时（毫秒）：`DIANYUN_REMOTE_TIMEOUT_MS`
+  - 建议设置为略大于服务端单帧推理耗时，例如：`12000` 或 `20000`
+- 开启调试确认客户端是否真正拿到了结果：`DIANYUN_REMOTE_DEBUG=1`
+
 补充：如果使用远程队列协议（`DIANYUN_REMOTE_QUEUE_PROTO=1`），当短时间 `poll` 仍为空时，客户端曾经会返回 `labels` 长度为 0，导致 UI 丢弃 labels。
 - 已修复：客户端在 `poll` 为空时会返回与输入点数等长的全 0 labels，避免 UI 因 shape 不一致而丢弃。
 - 若你希望观察真实的 labels 输出情况，可开启 `DIANYUN_REMOTE_DEBUG=1` 查看 `labels_nonzero`。

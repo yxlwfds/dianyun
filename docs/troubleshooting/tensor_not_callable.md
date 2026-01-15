@@ -32,3 +32,19 @@
 - 是否有代码对 `model.test_step` / `model.val_step` 做了赋值
 - 模型是否被某种包装器（DataParallel/DistributedDataParallel/自定义 wrapper）包裹，导致属性分发异常
 - 当前运行环境中 mmengine/mmdet3d 的版本是否和该推理逻辑匹配
+
+## 相关：静态类型检查报错 `Tensor | Module` 没有属性 `test_dataloader`
+当你在 IDE/Pylance/Pyright 看到类似报错：
+
+- `Item "Tensor" of "Tensor | Module" has no attribute "test_dataloader"`
+
+这通常不是运行时报错，而是**静态类型推断**的问题：
+
+- `nn.Module` 在 `__getattr__` 中对未知属性可能返回 `Tensor`（便于访问参数/缓冲区）
+- 因此静态分析器可能把 `model.cfg` 推断为 `Tensor | Module`
+- 进而在访问 `cfg.test_dataloader` 时提示 `Tensor` 没有该属性
+
+处理方式：
+
+- 推理代码中使用 `cfg = getattr(model, 'cfg', None)` 并做 `isinstance(cfg, Config)` 校验
+- 这样既能在运行时提前报出更明确的错误，也能让静态分析器完成类型收窄，消除误报

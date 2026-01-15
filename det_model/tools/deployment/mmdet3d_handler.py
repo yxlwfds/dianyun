@@ -84,7 +84,7 @@ class MMdet3dHandler(BaseHandler):
         Returns:
             List(dict) : The predicted result is returned in this function.
         """
-        results, _ = inference_detector(self.model, data)
+        results = inference_detector(self.model, data)
         return results
 
     def postprocess(self, data):
