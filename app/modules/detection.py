@@ -231,10 +231,11 @@ class DetectionModule:
                 # For this task, we assume labels > 0 indicate potential defects.
                 defect_mask = pred_np > 0
                 defect_pts = pts_sampled[defect_mask]
+                defect_points = int(defect_pts.shape[0])
                 
                 boxes: list[DefectBox] = []
                 min_defect_points = int(self._cfg.min_defect_points)
-                if defect_pts.shape[0] > min_defect_points:
+                if defect_points >= min_defect_points:
                     # Simple clustering: group points by proximity
                     # For a more robust solution, use DBSCAN or similar.
                     # Here we'll do a basic bounding box around detected defect clusters.
@@ -243,39 +244,40 @@ class DetectionModule:
                     # We'll just take the overall bounds of detected points for now
                     # or split by X-axis if it's a long rope.
                     
-                    min_pts_per_cluster = int(self._cfg.min_cluster_points)
-                    if defect_pts.shape[0] >= min_pts_per_cluster:
-                        # Calculate bounding box
-                        c_min = defect_pts.min(axis=0)
-                        c_max = defect_pts.max(axis=0)
-                        center = (c_min + c_max) / 2.0
-                        size = (c_max - c_min) + float(self._cfg.bbox_padding) # Add small padding
-                        
-                        # Determine type based on most frequent label in this cluster
-                        labels_in_cluster = pred_np[defect_mask]
-                        major_label = int(np.bincount(labels_in_cluster).argmax())
-                        type_map = {1: "断丝", 2: "磨损", 3: "锈蚀", 4: "异物"}
-                        defect_type = type_map.get(major_label, "未知缺陷")
-                        
-                        conf = float(torch.softmax(seg_pred, dim=1).max(dim=1)[0][0, defect_mask].mean().cpu().item())
+                    # Calculate bounding box
+                    c_min = defect_pts.min(axis=0)
+                    c_max = defect_pts.max(axis=0)
+                    center = (c_min + c_max) / 2.0
+                    size = (c_max - c_min) + float(self._cfg.bbox_padding) # Add small padding
+                    
+                    # Determine type based on most frequent label in this cluster
+                    labels_in_cluster = pred_np[defect_mask]
+                    major_label = int(np.bincount(labels_in_cluster).argmax())
+                    type_map = {1: "断丝", 2: "磨损", 3: "锈蚀", 4: "异物"}
+                    defect_type = type_map.get(major_label, "未知缺陷")
+                    
+                    conf = float(torch.softmax(seg_pred, dim=1).max(dim=1)[0][0, defect_mask].mean().cpu().item())
 
-                        if conf >= float(self._cfg.min_confidence):
-                            boxes.append(
-                                DefectBox(
-                                    defect_id=self._next_id,
-                                    defect_type=defect_type,
-                                    confidence=conf,
-                                    center_xyz=(float(center[0]), float(center[1]), float(center[2])),
-                                    size_xyz=(float(size[0]), float(size[1]), float(size[2])),
-                                )
+                    if conf >= float(self._cfg.min_confidence):
+                        boxes.append(
+                            DefectBox(
+                                defect_id=self._next_id,
+                                defect_type=defect_type,
+                                confidence=conf,
+                                center_xyz=(float(center[0]), float(center[1]), float(center[2])),
+                                size_xyz=(float(size[0]), float(size[1]), float(size[2])),
                             )
-                            self._next_id += 1
+                        )
+                        self._next_id += 1
 
                 max_defects = int(self._cfg.max_defects)
                 if max_defects > 0:
                     boxes = boxes[:max_defects]
 
-                print(f"Inference completed. Detected {len(boxes)} defects from {pts_sampled.shape[0]} points.")
+                print(
+                    f"Inference completed. points={pts_sampled.shape[0]}, defect_points={defect_points}, boxes={len(boxes)}, "
+                    f"min_defect_points={int(self._cfg.min_defect_points)}, min_confidence={float(self._cfg.min_confidence):.3f}"
+                )
                 return DetectionResult(boxes=boxes)
 
             except Exception as e:

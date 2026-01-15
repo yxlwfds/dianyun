@@ -69,25 +69,25 @@ def init_model(config: Union[str, Path, Config],
     model = MODELS.build(config.model)
 
     if checkpoint is not None:
-        checkpoint = load_checkpoint(model, checkpoint, map_location='cpu')
+        ckpt = load_checkpoint(model, checkpoint, map_location='cpu')
         # save the dataset_meta in the model for convenience
-        if 'dataset_meta' in checkpoint.get('meta', {}):
+        if 'dataset_meta' in ckpt.get('meta', {}):
             # mmdet3d 1.x
-            model.dataset_meta = checkpoint['meta']['dataset_meta']
-        elif 'CLASSES' in checkpoint.get('meta', {}):
+            model.dataset_meta = ckpt['meta']['dataset_meta']
+        elif 'CLASSES' in ckpt.get('meta', {}):
             # < mmdet3d 1.x
-            classes = checkpoint['meta']['CLASSES']
+            classes = ckpt['meta']['CLASSES']
             model.dataset_meta = {'classes': classes}
 
-            if 'PALETTE' in checkpoint.get('meta', {}):  # 3D Segmentor
-                model.dataset_meta['palette'] = checkpoint['meta']['PALETTE']
+            if 'PALETTE' in ckpt.get('meta', {}):  # 3D Segmentor
+                model.dataset_meta['palette'] = ckpt['meta']['PALETTE']
 
         else:
             # < mmdet3d 1.x
             model.dataset_meta = {'classes': config.class_names}
 
-            if 'PALETTE' in checkpoint.get('meta', {}):  # 3D Segmentor
-                model.dataset_meta['palette'] = checkpoint['meta']['PALETTE']
+            if 'PALETTE' in ckpt.get('meta', {}):  # 3D Segmentor
+                model.dataset_meta['palette'] = ckpt['meta']['PALETTE']
 
         metainfo = None
         if getattr(config, 'test_dataloader', None) is not None and getattr(
@@ -104,7 +104,11 @@ def init_model(config: Union[str, Path, Config],
         if metainfo is not None:
             cfg_palette = metainfo.get('palette', None)
             if cfg_palette is not None:
-                model.dataset_meta['palette'] = cfg_palette
+                dataset_meta = getattr(model, 'dataset_meta', None)
+                if not isinstance(dataset_meta, dict):
+                    dataset_meta = {} if dataset_meta is None else dict(dataset_meta)
+                    model.dataset_meta = dataset_meta
+                dataset_meta['palette'] = cfg_palette
             else:
                 if 'palette' not in model.dataset_meta:
                     warnings.warn(
@@ -143,26 +147,142 @@ def inference_detector(model: nn.Module,
         will be returned, otherwise return the detection results directly.
     """
     if isinstance(pcds, (list, tuple)):
+        pcds_list = list(pcds)
         is_batch = True
     else:
-        pcds = [pcds]
+        pcds_list = [pcds]
         is_batch = False
 
     cfg = model.cfg
 
-    if not isinstance(pcds[0], str):
+    # Compat: mmdet3d/mmengine config layout differs across versions.
+    # New versions: cfg.test_dataloader.dataset.pipeline
+    # Old versions: cfg.data.test.pipeline or cfg.test_pipeline
+    def _unwrap_dataset_cfg(ds_cfg):
+        """Some configs wrap datasets, e.g. dataset=dict(dataset=..., ...)."""
+        cur = ds_cfg
+        for _ in range(5):
+            if cur is None:
+                return None
+            inner = None
+            try:
+                inner = getattr(cur, 'dataset', None)
+            except Exception:
+                inner = None
+            if inner is None:
+                try:
+                    inner = cur.get('dataset', None) if isinstance(cur, dict) else None
+                except Exception:
+                    inner = None
+            if inner is None:
+                return cur
+            cur = inner
+        return cur
+
+    def _get_test_dataset_cfg(_cfg):
+        td = getattr(_cfg, 'test_dataloader', None)
+        if td is not None and getattr(td, 'dataset', None) is not None:
+            return _unwrap_dataset_cfg(td.dataset)
+
+        vd = getattr(_cfg, 'val_dataloader', None)
+        if vd is not None and getattr(vd, 'dataset', None) is not None:
+            return _unwrap_dataset_cfg(vd.dataset)
+
+        data = getattr(_cfg, 'data', None)
+        if data is not None:
+            test_cfg = None
+            try:
+                test_cfg = getattr(data, 'test', None)
+            except Exception:
+                test_cfg = None
+            if test_cfg is None:
+                try:
+                    test_cfg = data.get('test', None) if isinstance(data, dict) else None
+                except Exception:
+                    test_cfg = None
+            if test_cfg is not None:
+                return _unwrap_dataset_cfg(test_cfg)
+
+            val_cfg = None
+            try:
+                val_cfg = getattr(data, 'val', None)
+            except Exception:
+                val_cfg = None
+            if val_cfg is None:
+                try:
+                    val_cfg = data.get('val', None) if isinstance(data, dict) else None
+                except Exception:
+                    val_cfg = None
+            if val_cfg is not None:
+                return _unwrap_dataset_cfg(val_cfg)
+        return None
+
+    dataset_cfg = _get_test_dataset_cfg(cfg)
+
+    test_pipeline_cfg = None
+    if dataset_cfg is not None:
+        try:
+            test_pipeline_cfg = deepcopy(getattr(dataset_cfg, 'pipeline', None))
+        except Exception:
+            test_pipeline_cfg = None
+        if test_pipeline_cfg is None:
+            try:
+                test_pipeline_cfg = deepcopy(dataset_cfg.get('pipeline', None)) if isinstance(dataset_cfg, dict) else None
+            except Exception:
+                test_pipeline_cfg = None
+
+    if test_pipeline_cfg is None:
+        try:
+            test_pipeline_cfg = deepcopy(getattr(cfg, 'test_pipeline', None))
+        except Exception:
+            test_pipeline_cfg = None
+    if test_pipeline_cfg is None:
+        try:
+            test_pipeline_cfg = deepcopy(cfg.get('test_pipeline', None)) if isinstance(cfg, dict) else None
+        except Exception:
+            test_pipeline_cfg = None
+    if test_pipeline_cfg is None:
+        raise AttributeError(
+            'config missing test pipeline: expected one of '
+            'cfg.test_dataloader.dataset.pipeline / '
+            'cfg.val_dataloader.dataset.pipeline / '
+            'cfg.data.test.pipeline / cfg.data.val.pipeline / '
+            'cfg.test_pipeline')
+
+    if not isinstance(pcds_list[0], str):
         cfg = cfg.copy()
         # set loading pipeline type
-        cfg.test_dataloader.dataset.pipeline[0].type = 'LoadPointsFromDict'
+        try:
+            if isinstance(test_pipeline_cfg, (list, tuple)) and len(test_pipeline_cfg) > 0:
+                first = test_pipeline_cfg[0]
+                if isinstance(first, dict):
+                    first['type'] = 'LoadPointsFromDict'
+                else:
+                    setattr(first, 'type', 'LoadPointsFromDict')
+        except Exception:
+            pass
 
     # build the data pipeline
-    test_pipeline = deepcopy(cfg.test_dataloader.dataset.pipeline)
-    test_pipeline = Compose(test_pipeline)
-    box_type_3d, box_mode_3d = \
-        get_box_type(cfg.test_dataloader.dataset.box_type_3d)
+    test_pipeline = Compose(test_pipeline_cfg)
+
+    box_type_name = None
+    if dataset_cfg is not None:
+        try:
+            box_type_name = getattr(dataset_cfg, 'box_type_3d', None)
+        except Exception:
+            box_type_name = None
+        if box_type_name is None:
+            try:
+                box_type_name = dataset_cfg.get('box_type_3d', None) if isinstance(dataset_cfg, dict) else None
+            except Exception:
+                box_type_name = None
+    if box_type_name is None:
+        box_type_name = 'LiDAR'
+
+    box_type_3d, box_mode_3d = get_box_type(box_type_name)
 
     data = []
-    for pcd in pcds:
+    for pcd in pcds_list:
         # prepare data
         if isinstance(pcd, str):
             # load from point cloud file
@@ -189,7 +309,24 @@ def inference_detector(model: nn.Module,
 
     # forward the model
     with torch.no_grad():
-        results = model.test_step(collate_data)
+        test_step = getattr(model, 'test_step', None)
+        if callable(test_step):
+            results = test_step(collate_data)
+        else:
+            cls_test_step = getattr(type(model), 'test_step', None)
+            if callable(cls_test_step):
+                results = cls_test_step(model, collate_data)
+            else:
+                val_step = getattr(model, 'val_step', None)
+                if callable(val_step):
+                    results = val_step(collate_data)
+                else:
+                    raise TypeError(
+                        'Model step is not callable. '
+                        f'type(model)={type(model)!r}, '
+                        f'type(model.test_step)={type(test_step)!r}, '
+                        f'type(type(model).test_step)={type(cls_test_step)!r}, '
+                        f'type(model.val_step)={type(val_step)!r}')
 
     if not is_batch:
         return results[0], data[0]
@@ -301,9 +438,9 @@ def inference_multi_modality_detector(model: nn.Module,
         results = model.test_step(collate_data)
 
     if not is_batch:
-        return results[0], data[0]
+        return results[0]
     else:
-        return results, data
+        return results
 
 
 def inference_mono_3d_detector(model: nn.Module,

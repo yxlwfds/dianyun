@@ -13,6 +13,7 @@ from PyQt5.QtWidgets import (
     QLabel,
     QMainWindow,
     QPushButton,
+    QSizePolicy,
     QSlider,
     QSplitter,
     QTabBar,
@@ -36,6 +37,8 @@ class MainWindowUI:
         self.btn_connect: QPushButton
         self.btn_start: QPushButton
         self.btn_record: QPushButton
+        self.btn_sim_scan: QPushButton
+        self.replay_path: QLabel
         self.preview: QLabel
         self.exposure: QSlider
         self.sampling: QSlider
@@ -58,6 +61,7 @@ class MainWindowUI:
         on_connect: Callable[[], None],
         on_toggle_stream: Callable[[], None],
         on_toggle_record: Callable[[], None],
+        on_toggle_sim_scan: Callable[[], None],
         on_exposure_changed: Callable[[int], None],
         on_sampling_changed: Callable[[int], None],
         on_downsample_changed: Callable[[int], None],
@@ -70,6 +74,7 @@ class MainWindowUI:
             on_connect=on_connect,
             on_toggle_stream=on_toggle_stream,
             on_toggle_record=on_toggle_record,
+            on_toggle_sim_scan=on_toggle_sim_scan,
             on_exposure_changed=on_exposure_changed,
             on_sampling_changed=on_sampling_changed,
             on_downsample_changed=on_downsample_changed,
@@ -90,6 +95,7 @@ class MainWindowUI:
         on_connect: Callable[[], None],
         on_toggle_stream: Callable[[], None],
         on_toggle_record: Callable[[], None],
+        on_toggle_sim_scan: Callable[[], None],
         on_exposure_changed: Callable[[int], None],
         on_sampling_changed: Callable[[int], None],
         on_downsample_changed: Callable[[int], None],
@@ -111,6 +117,7 @@ class MainWindowUI:
             on_connect=on_connect,
             on_toggle_stream=on_toggle_stream,
             on_toggle_record=on_toggle_record,
+            on_toggle_sim_scan=on_toggle_sim_scan,
             on_exposure_changed=on_exposure_changed,
             on_sampling_changed=on_sampling_changed,
             on_downsample_changed=on_downsample_changed,
@@ -139,6 +146,7 @@ class MainWindowUI:
         on_connect: Callable[[], None],
         on_toggle_stream: Callable[[], None],
         on_toggle_record: Callable[[], None],
+        on_toggle_sim_scan: Callable[[], None],
         on_exposure_changed: Callable[[int], None],
         on_sampling_changed: Callable[[int], None],
         on_downsample_changed: Callable[[int], None],
@@ -179,44 +187,55 @@ class MainWindowUI:
         self.btn_record.clicked.connect(on_toggle_record)
         gl.addWidget(self.btn_record, 3, 0, 1, 2)
 
+        self.btn_sim_scan = QPushButton("回放扫描")
+        self.btn_sim_scan.clicked.connect(on_toggle_sim_scan)
+        gl.addWidget(self.btn_sim_scan, 4, 0, 1, 2)
+
+        self.replay_path = QLabel("回放目录：-")
+        self.replay_path.setWordWrap(True)
+        sp = self.replay_path.sizePolicy()
+        sp.setHorizontalPolicy(QSizePolicy.Expanding)
+        self.replay_path.setSizePolicy(sp)
+        gl.addWidget(self.replay_path, 5, 0, 1, 2)
+
         self.preview = QLabel()
         self.preview.setFixedHeight(160)
         self.preview.setAlignment(Qt.AlignCenter)
         self.preview.setStyleSheet("background-color:#222; border:1px solid #444;")
-        gl.addWidget(self.preview, 4, 0, 1, 2)
+        gl.addWidget(self.preview, 6, 0, 1, 2)
 
-        gl.addWidget(QLabel("曝光："), 5, 0)
+        gl.addWidget(QLabel("曝光："), 7, 0)
         self.exposure = QSlider(Qt.Horizontal)
         self.exposure.setRange(0, 100)
         self.exposure.setValue(0)
         self.exposure.valueChanged.connect(on_exposure_changed)
-        gl.addWidget(self.exposure, 5, 1)
+        gl.addWidget(self.exposure, 7, 1)
 
-        gl.addWidget(QLabel("采样率："), 6, 0)
+        gl.addWidget(QLabel("采样率："), 8, 0)
         self.sampling = QSlider(Qt.Horizontal)
         self.sampling.setRange(10, 200)
         self.sampling.setValue(100)
         self.sampling.valueChanged.connect(on_sampling_changed)
-        gl.addWidget(self.sampling, 6, 1)
+        gl.addWidget(self.sampling, 8, 1)
 
-        gl.addWidget(QLabel("降采样："), 7, 0)
+        gl.addWidget(QLabel("降采样："), 9, 0)
         self.downsample = QSlider(Qt.Horizontal)
         self.downsample.setRange(10, 100)
         self.downsample.setValue(int(self._pre_cfg.voxel_downsample_ratio * 100))
         self.downsample.valueChanged.connect(on_downsample_changed)
-        gl.addWidget(self.downsample, 7, 1)
+        gl.addWidget(self.downsample, 9, 1)
 
-        gl.addWidget(QLabel("去噪强度："), 8, 0)
+        gl.addWidget(QLabel("去噪强度："), 10, 0)
         self.denoise = QSlider(Qt.Horizontal)
         self.denoise.setRange(1, 30)
         self.denoise.setValue(int(self._pre_cfg.denoise_strength * 10))
         self.denoise.valueChanged.connect(on_denoise_changed)
-        gl.addWidget(self.denoise, 8, 1)
+        gl.addWidget(self.denoise, 10, 1)
 
         self.stats_points = QLabel("点云点数：-")
         self.stats_density = QLabel("点云密度：-")
-        gl.addWidget(self.stats_points, 9, 0, 1, 2)
-        gl.addWidget(self.stats_density, 10, 0, 1, 2)
+        gl.addWidget(self.stats_points, 11, 0, 1, 2)
+        gl.addWidget(self.stats_density, 12, 0, 1, 2)
 
         gb.setLayout(gl)
         layout.addWidget(gb)

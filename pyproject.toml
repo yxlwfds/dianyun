@@ -19,7 +19,7 @@ dependencies = [
   "mmdet==3.3.0",
   "terminaltables==3.1.10",
   "openmim",
-  "mmcv==2.0.1",
+  
   "plyfile",
   "scipy",
   "tqdm",
@@ -37,14 +37,29 @@ dependencies = [
 
 [tool.uv]
 [[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
+
+[[tool.uv.index]]
 name = "pytorch-cu118"
 url = "https://download.pytorch.org/whl/cu118"
 explicit = true
 
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+[[tool.uv.index]]
+name = "openmmlab-mmcv-cu121-torch23"
+url = "https://download.openmmlab.com/mmcv/dist/cu121/torch2.3/index.html"
+explicit = true
+
 [tool.uv.sources]
-torch = { index = "pytorch-cu118" }
-torchvision = { index = "pytorch-cu118" }
-torchaudio = { index = "pytorch-cu118" }
+torch = { index = "pytorch-cu121" }
+torchvision = { index = "pytorch-cu121" }
+torchaudio = { index = "pytorch-cu121" }
+mmcv = { index = "openmmlab-mmcv-cu121-torch23" }
 
  [tool.uv.extra-build-dependencies]
  det_model = ["torch"]

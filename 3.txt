@@ -1,0 +1,1000 @@
+ 1005  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1006  conda activate seg
+ 1007  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1008  cd ..
+ 1009  cd paper4_exp
+ 1010  conda activate seg
+ 1011  tensorboard --logdir=2-1_bs16_lr0.0003 --port=6606
+ 1012  tensorboard --logdir=2-2_bs16_lr0.0003 --port=6606
+ 1013  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1014  conda activate seg
+ 1015  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1016  conda activate seg
+ 1017  conda activate seg
+ 1018  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1019  cd ..
+ 1020  cd paper4_exp
+ 1021  conda actiavte sef
+ 1022  conda activate seg
+ 1023  tensorboard --logdir=gaijin2-1_bs16_lr0.0003 --port=6606
+ 1024  tensorboard --logdir=gaijin2-2_bs16_lr0.0003 --port=6606
+ 1025  tensorboard --logdir=gaijin2-9_bs16_lr0.0003 --port=6606
+ 1026  tensorboard --logdir=gaijin2-19_bs16_lr0.0003 --port=6606
+ 1027  tensorboard --logdir=3-1_bs16_lr0.0003 --port=6606
+ 1028  conda activate seg
+ 1029  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1030  conda activate seg
+ 1031  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1032  conda activate seg
+ 1033  conda activate seg
+ 1034  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1035  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/test.py
+ 1036  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1037  conda activate seg
+ 1038  conda activate seg
+ 1039  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1040  conda activate seg
+ 1041  conda install KAN库
+ 1042  conda install kan
+ 1043  conda install pykan
+ 1044  pip install pykan
+ 1045  conda activate seg
+ 1046  conda list
+ 1047  conda activate seg
+ 1048  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1049  conda activate seg
+ 1050  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1051  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1052  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1053  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1054  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1055  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1056  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1057  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1058  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1059  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1060  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1061  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1062  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1063  5-3-fpfh3-v0.02_bs16_lr0.0003/home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1064  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1065  conda activate seg
+ 1066  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-s3dis/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis.py
+ 1067  python pointcept/datasets/preprocessing/s3dis/preprocess_s3dis.py --dataset_root data/Stanford3dDataset_v1.2_Aligned_Version --output_root data/s3dis
+ 1068  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-s3dis/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis.py
+ 1069  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-s3dis/tools/train.py
+ 1070  conda install wandb
+ 1071  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1072  conda activate seg
+ 1073  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1074  conda activate seg
+ 1075  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1076  conda activate seg
+ 1077  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1078  conda activate seg
+ 1079  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1080  conda activate seg
+ 1081  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-s3dis/pointcept/datasets/preprocessing/s3dis/downsample.py
+ 1082  conda activate seg
+ 1083  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1084  cd ..
+ 1085  cd paper2_exp/s3dis_2
+ 1086  tensorboard --logdir=PGS_Former_1_s3dis --port=6606
+ 1087  conda activate seg
+ 1088  tensorboard --logdir=PGS_Former_1_s3dis --port=6606
+ 1089  cd ..
+ 1090  cd paper2_exp
+ 1091  cd sidis_2
+ 1092  cd s3dis_2
+ 1093  tensorboard --logdir=PGS_Former_1_s3dis --port=6606
+ 1094  conda activate seg
+ 1095  tensorboard --logdir=PGS_Former_1_s3dis --port=6606
+ 1096  conda activate seg
+ 1097  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1098  conda activate seg
+ 1099  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1100  conda activate seg
+ 1101  conda list
+ 1102  cd ..
+ 1103  cd paper2_exp
+ 1104  cd s3dis_2
+ 1105  tensorboard --logdir=PGS_Former_1_s3dis --port=6606
+ 1106  conda activate seg
+ 1107  tensorboard --logdir=PGS_Former_1_s3dis --port=6606
+ 1108  conda activate seg
+ 1109  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1110  conda activate seg
+ 1111  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1112  conda activate seg
+ 1113  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1114  conda activate seg
+ 1115  conda list
+ 1116  cd ..
+ 1117  cd paper2_exp
+ 1118  cd s3dis
+ 1119  tensorboard --logdir=PGS_Former_1_s3dis --port=6606
+ 1120  conda activate seg
+ 1121  tensorboard --logdir=PGS_Former_1_s3dis --port=6606
+ 1122  cd..
+ 1123  cd  ..
+ 1124  cd s3dis_2
+ 1125  tensorboard --logdir=PGS_Former_1_s3dis --port=6606
+ 1126  conda activate seg
+ 1127  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1128  conda activate seg
+ 1129  cd /mnt/d/L/Fork/paper2_exp/s3dis_2
+ 1130  tensorboard --logdir=PGS_Former_2_s3dis --port=6607
+ 1131  conda activate seg
+ 1132  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1133  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/configs/s3dis/pgs_former_s3dis.py
+ 1134  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1135  cd ..
+ 1136  cd paper2_exp
+ 1137  cd s3dis_2
+ 1138  tensorboard --logdir=PGS_Former_1_s3dis --port=6606
+ 1139  conda activate seg
+ 1140  tensorboard --logdir=PGS_Former_1_s3dis --port=6606
+ 1141  conda activate seg
+ 1142  cd /mnt/d/L/Fork/paper2
+ 1143  cd tools
+ 1144  python train.py
+ 1145  pyton train.py
+ 1146  python train.py
+ 1147  pythob train.py
+ 1148  python train.py
+ 1149  conda activate seg
+ 1150  cd /mnt/d/L/Fork/paper2_exp/s3dis_2
+ 1151  tensorboard --logdir=PGS_Former_3_s3dis --port=6607
+ 1152  conda activate seg
+ 1153  cd ..
+ 1154  cd paper2_exp
+ 1155  cd s3dis_2
+ 1156  tensorboard --PGS_Former_2_s3dis --port=6606
+ 1157  tensorboard --logdir=PGS_Former_2_s3dis --port=6606
+ 1158  conda activate seg
+ 1159  cd /mnt/d/L/Fork/paper2
+ 1160  cd tools
+ 1161  pyhon train.py
+ 1162  python train.py
+ 1163  conda activate seg
+ 1164  cd ..
+ 1165  cd paper2_exp
+ 1166  cd s3dis_2
+ 1167  tensorboard --logdir=PGS_Former_3_s3dis --port=6606
+ 1168  cd ..
+ 1169  cd paper2_exp
+ 1170  cd s3dis_2
+ 1171  conda activate seg
+ 1172  tensorboard --logdir=PGS_Former_4_s3dis --port=6606
+ 1173  tensorboard --logdir=PGS_Former_5_s3dis --port=6606
+ 1174  conda activate seg
+ 1175  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1176  conda activate seg
+ 1177  conda list
+ 1178  conda activate seg
+ 1179  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/DGTcode/DGTcode/main_semseg_s3dis.py
+ 1180  ls
+ 1181  cd DGTcode
+ 1182  ls
+ 1183  python main_semseg_s3dis.py --exp_name=wiredt_2 --test_area=3
+ 1184  conda activate seg
+ 1185  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1186  conda activate seg
+ 1187  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1188  conda activate seg
+ 1189  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/vis.py
+ 1190  conda activate seg
+ 1191  conda install thop
+ 1192  pip install thop
+ 1193  conda activate seg
+ 1194  python test_semseg.py --log_dir exp-bs16-measure --visual
+ 1195  python test_semseg.py --log_dir exp1-bs16-time-gpu --visual
+ 1196  python test_semseg.py --log_dir exp1-bs16-performance 
+ 1197  python test_semseg.py --log_dir exp1-bs16-performance --visual
+ 1198  conda activate seg
+ 1199  python test_dgcnn_performance.py --model_path outputs/exp_new1_eval
+ 1200  python test_dgcnn_performance.py --model_path outputs/exp_new1_eval/models/
+ 1201  python test_dgcnn_performance.py --model_path outputs/exp_new1/models
+ 1202  python test_dgcnn_performance.py --model_path outputs/exp_new1/models/model_3.t7
+ 1203  python main_semseg_s3dis.py --exp_name=exp_new1_performance --eval=True --model_root=outputs/exp_new1/models/ visu=area_3 --visu_format=ply
+ 1204  python test_dgcnn_performance.py --exp_name=exp_new1_performance --eval=True --model_root=outputs/exp_new1/models/ visu=Area_3 --visu_format=ply
+ 1205  python test_dgcnn_performance.py --exp_name=exp_new1_performance --eval=True --model_root=outputs/exp_new1/models/ --visu=area_3 --visu_format=ply
+ 1206  python test_dgcnn_performance.py --exp_name=exp_new1_performance --test_area=3 --eval=True --model_root=outputs/exp_new1/models/
+ 1207  conda activate seg
+ 1208  conda install pynvml
+ 1209  conda activate seg
+ 1210  python test_dgcnn_performance.py --exp_name=exp_new1_performance --model_root=outputs/exp_new1/models/
+ 1211  python test_dgcnn_performance.py --exp_name=exp_new1_performance --model_root=outputs/exp_new1/models/ --eval=True 
+ 1212  conda activate seg
+ 1213  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/test_dgcnn_performance.py
+ 1214  conda activate seg
+ 1215  conda activate sef
+ 1216  conda activate seg
+ 1217  python test_semseg.py --log_dir exp1-bs16-performance
+ 1218  python test_time.py --logdir exp1-bs16-time
+ 1219  python test_time.py --log_dir exp1-bs16-time
+ 1220  python test_time.py --log_dir=exp1-bs16-time
+ 1221  python test_time.py --log_dir exp1-bs16-time
+ 1222  python test_time.py --log_dir exp1-bs16-performance
+ 1223  conda activate seg
+ 1224  conda activate seg
+ 1225  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet_Pointnet2_pytorch/test_time.py
+ 1226  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet_Pointnet2_pytorch/models/pointnet2_sem_seg.py
+ 1227  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet_Pointnet2_pytorch/test_time.py
+ 1228  conda activate seg
+ 1229  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet2_PyTorch/pointnet2/models/pointnet2_ssg_sem.py
+ 1230  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet2_PyTorch/test_time.py
+ 1231  conda activate 
+ 1232  conda activate seg
+ 1233  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/test_dgcnn_performance.py
+ 1234  conad activate 
+ 1235  conda activate seg
+ 1236  conda activate seg
+ 1237  conda activate seg
+ 1238  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/test_time.py
+ 1239  conda activate seg
+ 1240  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/test_time.py
+ 1241  conda activate seg
+ 1242  pip install hydra-core==0.11.3
+ 1243  pip install pytorch-lightning==0.7.1
+ 1244  conda install lmdb
+ 1245  pip install lmdb
+ 1246  pip install msgpack_numpy
+ 1247  conda activate seg
+ 1248  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/test_time.py
+ 1249  conda activate seg
+ 1250  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet2_PyTorch/test_time.py
+ 1251  conda activate seg
+ 1252  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/test_time.py
+ 1253  conda activate seg
+ 1254  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/test_dgcnn_performance.py
+ 1255  conda activate seg
+ 1256  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/test_time.py
+ 1257  conda activate seg
+ 1258  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet_Pointnet2_pytorch/test_time.py
+ 1259  conda activate seg
+ 1260  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet2_PyTorch/test_time.py
+ 1261  conda activate seg
+ 1262  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/dg_seg/main_semseg_s3dis.py
+ 1263  ls
+ 1264  python main_semseg_s3dispython main_semseg_s3dis.py --exp_name=semseg_s3dis_5 --test_area=5
+ 1265  ls
+ 1266  python main_semseg_s3dis.py --exp_name=semseg_s3dis_5 --test_area=5
+ 1267  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/dg_seg/prepare_data/collect_indoor3d_data.py
+ 1268  ls
+ 1269  python main_semseg_s3dis.py --exp_name=semseg_s3dis_5 --test_area=5
+ 1270  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/dg_seg/prepare_data/gen_indoor3d_h5.py
+ 1271  conda install plyfile=0.7.4
+ 1272  pip install plyfile=0.7.4
+ 1273  pip install plyfile==0.7.4
+ 1274  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/dg_seg/prepare_data/gen_indoor3d_h5.py
+ 1275  python main_semseg_s3dis.py --exp_name=semseg_s3dis_5 --test_area=5
+ 1276  ls
+ 1277  python main_partseg.py --exp_name=partseg_airplane --class_choice=airplane
+ 1278  conda activate seg
+ 1279  ls
+ 1280  cd ..
+ 1281  ls
+ 1282  cd ..
+ 1283  ls
+ 1284  python main_semseg_s3dis.py --exp_name=semseg_s3dis_5 --test_area=5
+ 1285  python main_semseg_s3dis.py --exp_name=semseg_s3dis_5 --test_area=1
+ 1286  conda activate seg
+ 1287  conda activate seg
+ 1288  ls
+ 1289  cd ..
+ 1290  ls
+ 1291  python main_semseg_s3dis.py --exp_name=wiredt_2_eval --test_area=3 --eval=True --model_root=outputs/wiredt_2/models/
+ 1292  ls
+ 1293  cd DGTcode
+ 1294  python main_semseg_s3dis.py --exp_name=wiredt_2_eval --test_area=3 --eval=True --model_root=outputs/wiredt_2/models/
+ 1295  conda activate seg
+ 1296  python main_semseg_s3dis.py --exp_name=wiredt_2_eval --test_area=3 --eval=True --model_root=outputs/wiredt_2/models/
+ 1297  conda activate seg
+ 1298  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/test_time.py
+ 1299  conda activate seg
+ 1300  sudo apt-get install unzip
+ 1301  conda activate seg
+ 1302  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet2_PyTorch/Flops.py
+ 1303  conda activate seg
+ 1304  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet_Pointnet2_pytorch/FLOPs.py
+ 1305  conda activate seg
+ 1306  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet2_PyTorch/Flops.py
+ 1307  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet2_PyTorch/test_time.py
+ 1308  conda activate seg
+ 1309  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1310  conda activate seg
+ 1311  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1312  conda activate seg
+ 1313  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1314  conda activate seg
+ 1315  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/dg_seg/main_semseg_s3dis.py
+ 1316  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/dg_seg/prepare_data/gen_indoor3d_h5.py
+ 1317  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/dg_seg/main_semseg_s3dis.py
+ 1318  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/dg_seg/prepare_data/collect_indoor3d_data.py
+ 1319  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/dg_seg/main_semseg_s3dis.py
+ 1320  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/dg_seg/prepare_data/gen_indoor3d_h5.py
+ 1321  conda activate seg
+ 1322  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/dg_seg/main_semseg_s3dis.py
+ 1323  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/tools/train.py
+ 1324  cd .>
+ 1325  cd ..
+ 1326  cd paper2_exp
+ 1327  cd s3dis_2
+ 1328  tensorboard --logdir=PGS_Former_5_s3dis --port=6606
+ 1329  conda activate seg
+ 1330  tensorboard --logdir=PGS_Former_5_s3dis --port=6606
+ 1331  tensorboard --logdir=PGS_Former_6_s3dis --port=6606
+ 1332  tensorboard --logdir=PGS_Former_7_s3dis --port=6606
+ 1333  conda activate seg
+ 1334  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1335  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/configs/s3dis/pgs_former_s3dis.py
+ 1336  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1337  conda activate seg
+ 1338  cd exp/s3dis/point_sgs_lr0.001_evalepoch300
+ 1339  tensorboard --logdir=point_sgs_lr0.001_evalepoch300 --port=6606
+ 1340  cd ..
+ 1341  tensorboard --logdir=point_sgs_lr0.001_evalepoch300 --port=6606
+ 1342  conda activate seg
+ 1343  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/tools/train.py
+ 1344  conda activate seg
+ 1345  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-s3dis/tools/train.py
+ 1346  conda activate seg
+ 1347  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-s3dis/main_semseg_s3dis.py
+ 1348  conda activate seg
+ 1349  tensorboard --logdir=PGS_Former_8_s3dis --port=6606
+ 1350  tensorboard --logdir=PGS_Former_8_s3dis-lr0.0005 --port=6606
+ 1351  conda activate seg
+ 1352  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1353  conda activate sef
+ 1354  conda activate seg
+ 1355  cd ..
+ 1356  cd paper_exp
+ 1357  cd paper2_exp
+ 1358  cd s3dis_2
+ 1359  tensorboard --logdir=PGS_Former_8_s3dis-lr0.0005 --port=6606
+ 1360  tensorboard --logdir=PGS_Former_8_s3dis-lr0.0001 --port=6606
+ 1361  tensorboard --logdir=PGS_Former_8_s3dis-lr0.0003 --port=6606
+ 1362  tensorboard --logdir=PGS_Former_8_s3dis-lr0.0005 --port=6606
+ 1363  tensorboard --logdir=PGS_Former_8_s3dis-lr0.0004 --port=6606
+ 1364  tensorboard --logdir=PGS_Former_8_s3dis-lr0.0005 --port=6606
+ 1365  tensorboard --logdir=PGS_Former_8_s3dis-lr0.001 --port=6606
+ 1366  tensorboard --logdir=PGS_Former_8_s3dis-lr0.0009 --port=6606
+ 1367  tensorboard --logdir=PGS_Former_8_s3dis-lr0.001 --port=6606
+ 1368  tensorboard --logdir=PGS_Former_8_s3dis-lr0.0009 --port=6606
+ 1369  tensorboard --logdir=PGS_Former_8_s3dis-lr0.0009-2 --port=6606
+ 1370  tensorboard --logdir=PGS_Former_8_s3dis-lr0.0008-1 --port=6606
+ 1371  conda activate seg
+ 1372  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1373  conda activate seg
+ 1374  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1375  conda activate seg
+ 1376  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-s3dis/main_semseg_s3dis.py
+ 1377  conda activate seg
+ 1378  cd paper2_exp
+ 1379  cd s3dis_2
+ 1380  cd ..
+ 1381  cd paper2_exp
+ 1382  cd s3dis_2
+ 1383  s3dis_2
+ 1384  tensorboard --logdir=PGS_Former_9_s3dis --port=6606
+ 1385  conda activate seg
+ 1386  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1387  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/test_time.py
+ 1388  conda activate seg
+ 1389  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/test_dgcnn_performance.py
+ 1390  conda activate seg
+ 1391  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/test_time.py
+ 1392  conda activate seg
+ 1393  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet_Pointnet2_pytorch/test_time.py
+ 1394  conda activate seg
+ 1395  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet2_PyTorch/test_time.py
+ 1396  conda activate seg
+ 1397  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/test_dgcnn_performance.py
+ 1398  conda activate seg
+ 1399  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/pointcept/models/point_transformer/point_transformer_seg.py
+ 1400  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/test_time.py
+ 1401  conda activate seg
+ 1402  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/test_dgcnn_performance.py
+ 1403  conda activate seg
+ 1404  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/test_time.py
+ 1405  conda activate seg
+ 1406  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1407  conda activate seg
+ 1408  pip install seaborn
+ 1409  conda activate seg
+ 1410  conda activate seg
+ 1411  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1412  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/plot.py
+ 1413  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH_2.py
+ 1414  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/plot.py
+ 1415  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH_2.py
+ 1416  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1417  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1418  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1419  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1420  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/Fisher_score.py
+ 1421  conda activate seg
+ 1422  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/Fisher_score.py
+ 1423  conda activate seg
+ 1424  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/Fisher_score.py
+ 1425  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1426  conda activate seg
+ 1427  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1428  pip install skrebate
+ 1429  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1430  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1431  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1432  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1433  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1434  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1435  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1436  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1437  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1438  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1439  新FPFH，v=0.05/home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1440  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1441  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1442  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1443  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1444  conda activate seg
+ 1445  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1446  conda activate seg
+ 1447  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1448  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH.py
+ 1449  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1450  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH_noorder.py
+ 1451  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1452  conda activate seg
+ 1453  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1454  conda activate seg
+ 1455  conda activate 
+ 1456  conda acitvate seg
+ 1457  conda activaet seg
+ 1458  conda activate seg
+ 1459  cd /mnt/d/L/Fork
+ 1460  cd paper2_exp/s3dis
+ 1461  tensorboard --logdir=pgs2_69new_epoch160_bs_16_lr0.0003_augdata --port=6607
+ 1462  cd ..
+ 1463  cd paper4_exp
+ 1464  tensorboard --logdir=Dual-1-v0.02_bs16_lr0.0003 --port=6606
+ 1465  tensorboard --logdir=Dual-2-v0.02_bs16_lr0.0003 --port=6606
+ 1466  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1467  cd ..
+ 1468  cd paper4_exp
+ 1469  tensorboard --logdir=Dual-4-v0.02_bs16_lr0.0003 --port=6606
+ 1470  conda activate seg
+ 1471  tensorboard --logdir=Dual-4-v0.02_bs16_lr0.0003 --port=6606
+ 1472  tensorboard --logdir=Dual-2-v0.02_bs16_lr0.0003 --port=6606
+ 1473  tensorboard --logdir=Dual-10-v0.02_bs16_lr0.0003 --port=6606
+ 1474  tensorboard --logdir=Dual-11-v0.02_bs16_lr0.0003 --port=6606
+ 1475  tensorboard --logdir=Dual-2-2-v0.02_bs16_lr0.0003 --port=6606
+ 1476  tensorboard --logdir=Dual-13-v0.02_bs16_lr0.0003 --port=6606
+ 1477  conda activate seg
+ 1478  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1479  /home/l/miniconda3/envs/seg/bin/python
+ 1480  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1481  class FusedTransformerEdgeConvLayer(nn.Module):
+ 1482  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1483  class GeometricFeatureEnhancer(nn.Module):
+ 1484  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1485  conda activate seg
+ 1486  conda activate seg
+ 1487  cd /mnt/d/L/Fork/paper4_exp
+ 1488  tensorboard --logdir=Dual-2-v0.02_bs16_lr0.0003 --port=6606
+ 1489  tensorboard --logdir=Dual-2-v0.02_bs16_lr0.0003 --port=6607
+ 1490  conda activate seg
+ 1491  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1492  conda activate seg
+ 1493  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1494  conda activate seg
+ 1495  cd ..
+ 1496  cd paper4_exp
+ 1497  tensorboard --logdir=Dual-13-v0.02_bs16_lr0.0003 --port=6606
+ 1498  tensorboard --logdir=Dual-2-5-v0.02_bs16_lr0.0003 --port=6606
+ 1499  tensorboard --logdir=Dual-2-6-v0.02_bs16_lr0.0003 --port=6606
+ 1500  tensorboard --logdir=Dual-2-7-v0.02_bs16_lr0.0003 --port=6606
+ 1501  conda activate seg
+ 1502  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1503  conda activate seg
+ 1504  conda activate seg
+ 1505  /mnt/d/L/Fork/paper4_exp
+ 1506  cd 
+ 1507  cd /mnt/d/L/Fork/paper4_exp
+ 1508  tensorboard --logdir=Dual-2-9-v0.02_bs16_lr0.0003 --port=6607
+ 1509  conda activate seg
+ 1510  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/test_time.py
+ 1511  conda activate seg
+ 1512  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/test_time.py
+ 1513  conda activate seg
+ 1514  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/test_time.py
+ 1515  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1516  conda activate seg
+ 1517  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1518  conda activate seg
+ 1519  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/test_time.py
+ 1520  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1521  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/test_time.py
+ 1522  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1523  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/test_time.py
+ 1524  conda activate seg
+ 1525  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/test_time.py
+ 1526  conda activate seg
+ 1527  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/test_time.py
+ 1528  conda activate seg
+ 1529  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/test_time.py
+ 1530  conda activate seg
+ 1531  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/test_time.py
+ 1532  conda activate seg
+ 1533  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/test_time.py
+ 1534  conda activate seg
+ 1535  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/test_time.py
+ 1536  conda activate seg
+ 1537  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/test_time.py
+ 1538  conda activate seg
+ 1539  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1540  conda activate seg
+ 1541  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1542  conda activate seg
+ 1543  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1544  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/FPFH_time.py
+ 1545  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/test_time.py
+ 1546  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/vis_fpfh_custom.py
+ 1547  conda activate seg
+ 1548  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/vis.py
+ 1549  conda activate seg
+ 1550  /home/l/miniconda3/envs/seg/bin/python
+ 1551  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1552  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/vis.py
+ 1553  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/test.py
+ 1554  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/plot_vis.py
+ 1555  conda activate seg
+ 1556  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/engines/test.py
+ 1557  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/test_time.py
+ 1558  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/models/point_transformer/point_transformer_seg.py
+ 1559  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/test_time.py
+ 1560  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1561  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/test_time.py
+ 1562  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1563  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/test_time.py
+ 1564  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1565  conda activate mm3d
+ 1566  cd work_dirs/PPDNet/20251210_110435
+ 1567  tensorboard --logdir=vis_data --port=6606
+ 1568  cd ..
+ 1569  cd 20251210_113349
+ 1570  tensorboard --logdir=vis_data --port=6606
+ 1571  cd ..
+ 1572  tensorboard --logdir=work_dirs/PPDNet/20251210_120333/vis_data --port=6606
+ 1573  tensorboard --logdir=work_dirs/PPDNet/20251210_140624/vis_data --port=6606
+ 1574  tensoroard --logdir=work_dirs/PPDNet/20251210_145520/vis_data --port=6606
+ 1575  tensorboard --logdir=work_dirs/PPDNet/20251210_145520/vis_data --port=6606
+ 1576  cd ..
+ 1577  cd paper1_exp
+ 1578  cd PPDNet
+ 1579  tensorbaord --logdir=20251210_155746/20251210_155746/vis_data --port=6606
+ 1580  tensorboard --logdir=20251210_155746/20251210_15574
+ 1581  tensorboard --logdir=--logdir=20251210_155746/20251210_155746/vis_data --port=6606
+ 1582  tensorboard --logdir=20251210_160750/20251210_160750/vis_data --port=6606
+ 1583  tensorboard --logdir=20251210_170505/20251210_170505/vis_data --port=6606
+ 1584  tensorboard --logdor=20251210_182843/20251210_182843/vis_data --port=6606
+ 1585  tensorboard --logdir=20251210_182843/20251210_182843/vis_data --port=6606
+ 1586  tensorboard --logdir=20251210_183853/20251210_183853/vis_data --port=6606
+ 1587  tensorboard --logdir=20251210_191452/20251210_191452/vis_data --port=6606
+ 1588  tensorboard --logdir=20251210_194500/20251210_194500/vis_data --port=6606
+ 1589  tensorboard --logdor=20251210_200833/20251210_200833vis_data --port=6606
+ 1590  tensorboard --logdir==20251210_200833/20251210_200833vis_data --port=6606
+ 1591  tensorboard --logdir=20251210_200833/20251210_200833vis_data --port=6606
+ 1592  tensorboard --logdir=20251210_200833/20251210_200833/vis_data --port=6606
+ 1593  tensorboard --logdir=20251210_204730/20251210_204730/vis_data --port=6606
+ 1594  tensorboard --logdir=20251210_224323/20251210_224323/vis_data --port=6606
+ 1595  tensorboard --logdir=20251211_142449/20251211_142449/vis_data --port=6606
+ 1596  tensorboard --logdir=20251211_154156/20251211_154156/vis_data --port=6606
+ 1597  tensorboard --logdir=20251211_163738/20251211_163738/vis_data --port=6606
+ 1598  tensorboard --logdir=20251211_222928/20251211_222928/vis_data --port=6606
+ 1599  tensorboard --logdir=20251212_093028/20251212_093028/vis_data --port=6606
+ 1600  conda activate mm3d
+ 1601  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/train.py
+ 1602  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/create_data.py
+ 1603  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/train.py
+ 1604  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/create_data.py
+ 1605  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/read_pkl.py
+ 1606  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/train.py
+ 1607  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/get_size.py
+ 1608  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/train.py
+ 1609  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/get_point_cloud_range.py
+ 1610  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/train.py
+ 1611  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/create_data.py
+ 1612  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/train.py
+ 1613  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/create_data.py
+ 1614  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/train.py
+ 1615  conda activate mm3d
+ 1616  cd ..
+ 1617  cd paper1_exp
+ 1618  cd PPDNet
+ 1619  tensorboard --logdir=20251212_112935/20251212_112935/vis_data --port=6606
+ 1620  conda activate mm3d
+ 1621  tensorboard --logdir=20251212_112935/20251212_112935/vis_data --port=6606
+ 1622  cd ..
+ 1623  conda activate mm3d
+ 1624  cd PPDNet
+ 1625  tensorboard --logdir=20251213_194934/20251213_194934/vis_data --port=6606
+ 1626  conda activate mm3d
+ 1627  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/create_data.py
+ 1628  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/train.py
+ 1629  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/create_data.py
+ 1630  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/train.py
+ 1631  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/create_data.py
+ 1632  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/train.py
+ 1633  cd ..
+ 1634  cd PPDNet
+ 1635  cd paper1_exp/PPDNet
+ 1636  tensorboard --logdir=20251213_214417/20251213_214417/vis_data --port=6606
+ 1637  conda actiavte mm3d
+ 1638  conda activate mm3d
+ 1639  tensorboard --logdir=20251213_214417/20251213_214417/vis_data --port=6606
+ 1640  conda activate mm3d
+ 1641  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/train.py
+ 1642  conda activate mm3d
+ 1643  /home/l/miniconda3/envs/mm3d/bin/python /mnt/d/L/Fork/Rope_mm3d/tools/test.py
+ 1644  conda activate seg
+ 1645  cd ..
+ 1646  cd paper2_exp
+ 1647  cd class_2
+ 1648  tensorboard --logdir=big_class2_1 --port=6606
+ 1649  conda activate seg
+ 1650  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis.py
+ 1651  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1652  conda activate seg
+ 1653  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/tools/train.py
+ 1654  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/tools/test.py
+ 1655  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/tools/train.py
+ 1656  conda activate seg
+ 1657  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet_Pointnet2_pytorch/data/del_qiao.py
+ 1658  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointnet_Pointnet2_pytorch/train_semseg.py
+ 1659  python test_semseg.py --log_dir class2-exp1-bs16-lr0.0003 --test_area 3 --visual
+ 1660  conda acitvate seg
+ 1661  conda activate seg
+ 1662  python test_semseg.py --log_dir class2-exp1-bs16-lr0.0003 --test_area 3 --visual
+ 1663  conda activate seg
+ 1664  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/prepare_data/meta/del_qiao.py
+ 1665  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/prepare_data/gen_indoor3d_h5.py
+ 1666  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/main_semseg_s3dis.py
+ 1667  conda activate seg
+ 1668  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/main_semseg_s3dis.py
+ 1669  python main_semseg_s3dis.py --exp_name=exp1-class2-dgcnn-eval --test_area=3 --eval=True --model_root=outputs/exp1-class2-dgcnn/models/ --visu=area_3 --visu_format=ply
+ 1670  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/gen_path.py
+ 1671  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/prepare_data/collect_indoor3d_data.py
+ 1672  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/prepare_data/gen_indoor3d_h5.py
+ 1673  conda activate seg
+ 1674  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/main_semseg_s3dis.py
+ 1675  python main_semseg_s3dis.py --exp_name=exp2-class2-dgcnn-eval --test_area=3 --eval=True --model_root=outputs/exp2-class2-dgcnn/models/ --visu=area_3 --visu_format=ply
+ 1676  conda activate seg
+ 1677  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1678  conda activate seg
+ 1679  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1680  conda activat seg
+ 1681  conda activate seg
+ 1682  cd ..
+ 1683  cd paper2_exp
+ 1684  cd class2
+ 1685  ls
+ 1686  cd class_2
+ 1687  tensorboard --logdir=big_class2_2-6 --port=6606
+ 1688  conda activate seg
+ 1689  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1690  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis.py
+ 1691  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1692  conda activate seg
+ 1693  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/tools/train.py
+ 1694  conda activate seg
+ 1695  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1696  conda activate seg
+ 1697  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1698  conda activate seg
+ 1699  conda activate seg
+ 1700  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/data/paper2_data-class2/aug_S3DIS_wire-class2_OK/augment_fpfh_dataset.py
+ 1701  source /mnt/d/L/Fork/paper4/.venv/bin/activate
+ 1702  ls
+ 1703  ifconfig
+ 1704  sudo apt install net-tools
+ 1705  ifconfig
+ 1706  python main.py 
+ 1707  conda  deactivate
+ 1708  conda activate seg
+ 1709  python main.py 
+ 1710  pip install uv
+ 1711  conda  deactivate
+ 1712  pip install uv
+ 1713  uv sync
+ 1714  uv run python ./main.py
+ 1715  uv pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+ 1716  uv run python ./main.py
+ 1717  # 1. 更新包列表
+ 1718  apt-get update
+ 1719  # 2. 安装文泉驿微米黑和正黑字体（最常用的 Linux 中文字体）
+ 1720  apt-get install -y fonts-wqy-microhei fonts-wqy-zenhei xfonts-intl-chinese
+ 1721  # 3. 刷新字体缓存
+ 1722  fc-cache -fv
+ 1723  sudo apt-get install -y fonts-wqy-microhei fonts-wqy-zenhei xfonts-intl-chinese
+ 1724  fc-cache -fv
+ 1725  uv run python ./main.py
+ 1726  updatedb
+ 1727  sudo apt install mlocate
+ 1728  uv run python ./main.py
+ 1729  uv add pyzmq
+ 1730  uv run python ./main.py
+ 1731  cat /etc/resolv.conf
+ 1732  uv run python ./main.py
+ 1733  python ./test_cuda.py
+ 1734  uv run python ./test_cuda.py
+ 1735  uv run python ./main.py
+ 1736  clear
+ 1737  uv run python ./main.py
+ 1738  clear
+ 1739  uv run python ./main.py
+ 1740  python -c "import os; print('DISPLAY=',os.environ.get('DISPLAY')); print('WAYLAND_DISPLAY=',os.environ.get('WAYLAND_DISPLAY')); print('XDG_SESSION_TYPE=',os.environ.get('XDG_SESSION_TYPE'))"
+ 1741  uv run python ./main.py
+ 1742  clear
+ 1743  uv run python ./wsl_infer_server.py
+ 1744  conda activate seg
+ 1745  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/data/paper2_data-class2/aug_S3DIS_wire-class2_OK/augment_fpfh_dataset.py
+ 1746  conda activate seg
+ 1747  cd mnt/d/L/publish_diag
+ 1748  /mnt/d/L/publish_diag
+ 1749  cd /mnt/d/L/publish_diag
+ 1750  .\min_verify.exe 192.168.72.188
+ 1751  ls
+ 1752  min_verify.exe 192.168.72.188
+ 1753  conda activate seg
+ 1754  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/data/paper2_data-class2/aug_S3DIS_wire-class2_OK/augment_fpfh_dataset.py
+ 1755  source /mnt/d/L/Fork/paper4/.venv/bin/activate
+ 1756  /mnt/d/L/Fork/paper4/.venv/bin/python /mnt/d/L/Fork/paper4/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1757  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1758  conda deactivate
+ 1759  uv run python ./wsl_infer_server.py
+ 1760  pip install -e det_model
+ 1761  uv pip install -e det_model
+ 1762  uv pip install -e det_model --no-build-isolation
+ 1763  sudo apt-get update && sudo apt-get install -y libfreetype6-dev libpng-dev -y
+ 1764  uv pip install -e det_model --no-build-isolation
+ 1765  uv pip install "matplotlib>=3.8.0"
+ 1766  uv pip install -e det_model --no-build-isolation
+ 1767  uv pip install "matplotlib>=3.8.0" && uv pip install -e det_model --no-build-isolation
+ 1768  uv pip install -e det_model --no-build-isolation --override-at-top-level matplotlib
+ 1769  echo matplotlib>=3.8.0
+ 1770  echo matplotlib>=3.8.0 > c.txt
+ 1771  uv pip install -e det_model --no-build-isolation -c ./c.txt
+ 1772  printf "matplotlib==3.8.4\n" > overrides.txt
+ 1773  uv pip install -e det_model --no-build-isolation --overrides overrides.txt
+ 1774  python -c "from mmdet3d.apis import init_model, inference_detector; print('ok')"
+ 1775  uv run python -c "from mmdet3d.apis import init_model, inference_detector; print('ok')"
+ 1776  uv pip install -r det_model/requirements/runtime.txt
+ 1777  uv run python -c "from mmdet3d.apis import init_model, inference_detector; print('ok')"
+ 1778  uv pip install matplotlib==3.8.4
+ 1779  uv run python -c "from mmdet3d.apis import init_model, inference_detector; print('ok')"
+ 1780  uv run python -c "import torch; print(torch.__version__, torch.version.cuda)"
+ 1781  uv run python -c "import mmdet3d; print(mmdet3d.__version__)"
+ 1782  uv pip install -U openmim
+ 1783  uv run mim install "mmcv==2.1.0"
+ 1784  uv pip install "mmengine==0.10.5" "mmdet==3.2.0"
+ 1785  uv run python -c "import mmdet3d; print(mmdet3d.__version__)"
+ 1786  uv run python wsl_infer_server.py
+ 1787  history > uv.txt
+ 1788  source /mnt/d/L/Fork/paper4/.venv/bin/activate
+ 1789  uv run python wsl_infer_server.py
+ 1790  uv pip uninstall -y mmcv mmcv-full
+ 1791  uv pip uninstall mmcv mmcv-full
+ 1792  pip install -U openmim
+ 1793  uv run pip install -U openmim
+ 1794  mim install "mmcv==2.1.0"
+ 1795  python -m pip install -U pip setuptools wheel
+ 1796  uv python -m pip install -U pip setuptools wheel
+ 1797  uv run python -m pip install -U pip setuptools wheel
+ 1798  uv  pip install -U pip setuptools wheel
+ 1799  uv  pip install -U openmim
+ 1800  mim --version
+ 1801  conda deactivate
+ 1802  conda deactivate
+ 1803  python -V
+ 1804  uv run python ./wsl_infer_server.py
+ 1805  uv run python -c "import torch, mmcv; import mmcv._ext; print(torch.__version__, mmcv.__version__)"
+ 1806  mim install -U mmcv
+ 1807  uv run python -c "import torch, mmcv; import mmcv._ext; print(torch.__version__, mmcv.__version__)"
+ 1808  uv run python -V
+ 1809  pip install -U openmim
+ 1810  mim install -U mmcv
+ 1811  pip install -U openmim
+ 1812  mim install -U mmcv
+ 1813  nvidia-smi
+ 1814  conda deactivate
+ 1815  python -V
+ 1816  uv pip install -U pip wheel
+ 1817  uv pip uninstall -y setuptools
+ 1818  uv run python -m pip uninstall -y setuptools
+ 1819  uv run python -m pip install -U pip wheel
+ 1820  uv run python -m pip install -U "setuptools>=69" openmim
+ 1821  uv run mim --version
+ 1822  uv run python -c "import torch; print('torch=', torch.__version__, 'cuda=', torch.version.cuda)"
+ 1823  uv run python -c "import sys; print(sys.version)"
+ 1824  uv run python -m pip uninstall -y mmcv mmcv-full
+ 1825  uv run mim install "mmcv==2.1.0"
+ 1826  uv run python -c "import mmcv; import mmcv._ext; print('mmcv ext ok')"
+ 1827  uv venv --python 3.11 .venv311
+ 1828  export UV_PYPI_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+ 1829  export UV_PYPI_EXTRA_INDEX_URL=https://pypi.org/simple
+ 1830  export UV_PYPI_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+ 1831  uv venv --python 3.11 .venv311
+ 1832  source .venv311/bin/activate
+ 1833  uv pip install -U pip wheel setuptools
+ 1834  uv pip install torch --index-url https://download.pytorch.org/whl/cu121
+ 1835  uv pip install -U openmim
+ 1836  mim install mmcv
+ 1837  uv python -V
+ 1838  uv run python -V
+ 1839  sudo apt update
+ 1840  sudo apt install -y python3.10 python3.10-venv python3.10-dev
+ 1841  sudo apt update
+ 1842  sudo apt install -y software-properties-common
+ 1843  sudo add-apt-repository -y ppa:deadsnakes/ppa
+ 1844  sudo apt update
+ 1845  sudo apt install -y python3.10 python3.10-venv python3.10-dev
+ 1846  conda create -n py310 python=3.10 -y
+ 1847  conda activate py310
+ 1848  python -V
+ 1849  which python
+ 1850  mv .venv .venv_py312_bak
+ 1851  uv venv --python /home/l/miniconda3/envs/py310/bin/python .venv
+ 1852  conda deactivate
+ 1853  python -V
+ 1854  uv run python -V
+ 1855  uv pip install -U pip wheel setuptools "setuptools<81" openmim -i https://pypi.tuna.tsinghua.edu.cn/simple --extra-index-url https://pypi.org/simple
+ 1856  uv run mim --version
+ 1857  uv pip install "torch==2.3.1" --index-url https://download.pytorch.org/whl/cu121
+ 1858  uv run python -c "import torch; print(torch.__version__, torch.version.cuda)"
+ 1859  python -c "import torch; print(torch.__version__, torch.version.cuda)"
+ 1860  uv run python -c "import torch; print(torch.__version__, torch.version.cuda)"
+ 1861  uv run python -m pip uninstall -y mmcv mmcv-full
+ 1862  uv run mim install "mmcv==2.1.0"
+ 1863  uv run python -c "import mmcv; import mmcv._ext; print('mmcv ext ok')"
+ 1864  python -c "import mmcv; import mmcv._ext; print('mmcv ext ok')"
+ 1865  uv run which python
+ 1866  which python
+ 1867  uv run python -V
+ 1868  uv run python -m pip uninstall -y mmcv mmcv-full
+ 1869  uv run mim install "mmcv==2.1.0" -f https://download.openmmlab.com/mmcv/dist/cu121/torch2.3/index.html
+ 1870  uv run python -c "import torch; print(torch.__version__, torch.version.cuda)"
+ 1871  uv run python -m pip show mmcv | cat
+ 1872  uv run python -m pip uninstall -y mmcv mmcv-full
+ 1873  uv run python -m pip install --no-cache-dir --force-reinstall "mmcv==2.1.0"   -f https://download.openmmlab.com/mmcv/dist/cu121/torch2.3/index.html
+ 1874  uv run python -c "import mmcv; import mmcv._ext; import mmcv.ops; print('mmcv ext ok')"
+ 1875  pip uninstall mmcv-lite
+ 1876  pip install -U openmim
+ 1877  mim install -U mmcv
+ 1878  uv run python -c "import mmcv; import mmcv._ext; import mmcv.ops; print('mmcv ext ok')"
+ 1879  uv run python -c "import mmcv; import mmcv.ops; import mmcv._ext; print('mmcv', mmcv.__version__, 'ok')"
+ 1880  uv run python -c "import torch; print('torch', torch.__version__, 'cuda', torch.version.cuda)"
+ 1881  python -V
+ 1882  uv sync
+ 1883  uv run python wsl_infer_server.py
+ 1884  pip install det_model/requirements/runtime.txt
+ 1885  pip install -r det_model/requirements/runtime.txt
+ 1886  pip install -e ./det_model/
+ 1887  uv pip install -r det_model/requirements/runtime.txt
+ 1888  uv pip install -e det_model --no-build-isolation
+ 1889  uv run python -c "from mmdet3d.apis import init_model, inference_detector; print('ok')"
+ 1890  uv pip install "mmengine" "mmdet"
+ 1891  uv run python wsl_infer_server.py
+ 1892  uv add pyzmq
+ 1893  uv run python wsl_infer_server.py
+ 1894  uv run python -m pip install --no-cache-dir --force-reinstall "mmcv==2.1.0"   -f https://download.openmmlab.com/mmcv/dist/cu121/torch2.3/index.html
+ 1895  uv run python wsl_infer_server.py
+ 1896  pip install mmcv-full==2.1.0
+ 1897  pip install -U mmdet
+ 1898  pip install mmcv==22.1.0
+ 1899  pip install mmcv==2.0.1
+ 1900  uv run python -c "import mmcv; import mmcv._ext; import mmcv.ops; print('mmcv ext ok', mmcv.__version__)"
+ 1901  uv run python wsl_infer_server.py
+ 1902  pip install mmcv==2.0.11
+ 1903  pip show mmcv mmdet
+ 1904  pip install "mmcv>=2.0.0rc4,<2.2.0" -U
+ 1905  uv run python -c "import mmcv; import mmcv._ext; import mmcv.ops; print('mmcv ext ok', mmcv.__version__)"
+ 1906  export UV_LINK_MODE=copy
+ 1907  uv run python -c "import mmcv; import mmcv._ext; import mmcv.ops; print('mmcv ext ok', mmcv.__version__)"
+ 1908  mkdir temp
+ 1909  cd temp
+ 1910  git clone https://gitee.com/open-mmlab/mmcv.git
+ 1911  cd mmcv/
+ 1912  pip install -r requirements/optional.txt
+ 1913  export MAX_JOBS=7
+ 1914  pip install -v -e .
+ 1915  python -c "import mmcv; import mmcv._ext; import mmcv.ops; print('mmcv ext ok', mmcv.__version__)"
+ 1916  pip uninstall -y mmcv mmcv-full
+ 1917  python setup.py clean --all
+ 1918  pip install -v -e .
+ 1919  python -c "import mmcv; import mmcv._ext; import mmcv.ops; print('mmcv ext ok', mmcv.__version__)"
+ 1920  pip install wheel setuptools
+ 1921  python setup.py bdist_wheel
+ 1922  uv run python wsl_infer_server.py
+ 1923  python setup.py bdist_wheel
+ 1924  python -c "import mmcv; import mmcv._ext; import mmcv.ops; print('mmcv ext ok', mmcv.__version__)"
+ 1925  python -c "import mmcv; print('mmcv ext ok', mmcv.__version__)"
+ 1926  pip uninstall -y mmcv mmcv-lite mmcv-full
+ 1927  pip install -U dist/*.whl
+ 1928  python -c "import mmcv; import mmcv._ext; import mmcv.ops; print('mmcv ext ok', mmcv.__version__)"
+ 1929  python -c "import mmcv; print('mmcv ext ok', mmcv.__version__)"
+ 1930  python -c "import mmcv; import mmcv._ext; import mmcv.ops; print('mmcv ext ok', mmcv.__version__)"
+ 1931  python -c "import mmcv, glob, os; p=os.path.dirname(mmcv.__file__); print('mmcv dir:', p); print('ext candidates:', glob.glob(os.path.join(p, '*_ext*'))); print('so/pyd:', glob.glob(os.path.join(p, '*.so')))"
+ 1932  cd ..
+ 1933  python -c "import mmcv, sys; print('mmcv', mmcv.__version__); print('mmcv file', mmcv.__file__); print('sys.path[0]', sys.path[0])"
+ 1934  python -c "import mmcv; import mmcv._ext; import mmcv.ops; print('mmcv ext ok', mmcv.__version__)"
+ 1935  python ws
+ 1936  python wsl_infer_server.py 
+ 1937  clear
+ 1938  python wsl_infer_server.py 
+ 1939  conda activate seg
+ 1940  python pointcept/datasets/preprocessing/s3dis/preprocess_s3dis_fpfh.py
+ 1941  conda activate seg
+ 1942  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1943  conda activate seg
+ 1944  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1945  conda activate seg
+ 1946  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1947  conda activate seg
+ 1948  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1949  conda activate seg
+ 1950  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1951  nvcc -V
+ 1952  coonda activate mm3d
+ 1953  conda activate mm3d
+ 1954  conda env export > environment.yml
+ 1955  conda activate seg
+ 1956  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1957  conda activate seg
+ 1958  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/tools/train.py
+ 1959  conda activate mm3d
+ 1960  conda env list
+ 1961  conda list
+ 1962  conda activate seg
+ 1963  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/tools/train.py
+ 1964  conda activate seg
+ 1965  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1966  conda activate seg
+ 1967  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper4/tools/train.py
+ 1968  conda activate seg
+ 1969  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/Pointcept-main/tools/train.py
+ 1970  conda activate seg
+ 1971  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/gen_path.py
+ 1972  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/prepare_data/collect_indoor3d_data.py
+ 1973  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/prepare_data/gen_data_label.py
+ 1974  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/prepare_data/gen_indoor3d_h5.py
+ 1975  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Project_code/Seg/dgcnn.pytorch-master/main_semseg_s3dis.py
+ 1976  python main_semseg_s3dis.py --exp_name=exp2-code-data-class2-dgcnn-eval --test_area=3 --eval=True --model_root=outputs/exp2-code-data-class2-dgcnn/models/ --visu=area_3 --visu_format=ply
+ 1977  conda activate mm3d
+ 1978  conda list
+ 1979  conda activate mm3d
+ 1980  conda env export --name mm3d > environment.yaml
+ 1981  cd /mnt/d/L/Fork/paper2
+ 1982  conda activate seg
+ 1983  conda env export > environment.yml
+ 1984  conda env export > environment.yaml
+ 1985  conda activate seg
+ 1986  /home/l/miniconda3/envs/seg/bin/python /mnt/d/L/Fork/paper2/tools/train.py
+ 1987  conda activate mm3d
+ 1988  conda activate seg
+ 1989  python main.py 
+ 1990  conda deactivate
+ 1991  python main.py 
+ 1992  source /mnt/d/L/Fork/paper4/.venv/bin/activate
+ 1993  python main.py 
+ 1994  conda deactivate
+ 1995  python main.py 
+ 1996  python -V
+ 1997  uv run python main.py 
+ 1998  python wsl_infer_server.py 
+ 1999  source /mnt/d/L/Fork/paper4/.venv_py312/bin/activate
+ 2000  conda deactivate
+ 2001  uv run python -V
+ 2002  uv run python wsl_infer_server.py 
+ 2003  uv run python -c "import mmdet3d; print(mmdet3d.__version__)"
+ 2004  history > 3.txt

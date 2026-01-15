@@ -128,7 +128,10 @@ def _remote_infer_detection_and_segmentation(
                     time.sleep(poll_interval_ms / 1000.0)
 
             if isinstance(resp, dict) and resp.get("status") == "empty":
-                return DetectionResult(boxes=[]), SegmentationResult(labels=np.empty((0,), dtype=np.int32), classes=[])
+                # IMPORTANT: return labels with the same length as input points.
+                # UI will drop labels if shape mismatches point count.
+                empty_labels = np.zeros((int(pts.shape[0]),), dtype=np.int32)
+                return DetectionResult(boxes=[]), SegmentationResult(labels=empty_labels, classes=["背景", "缺陷"])
         else:
             header = {
                 "points_shape": pts.shape,
@@ -185,6 +188,12 @@ def _remote_infer_detection_and_segmentation(
     labels_in = resp.get("labels", []) if isinstance(resp, dict) else []
     classes_in = resp.get("classes", []) if isinstance(resp, dict) else []
     labels = np.asarray(labels_in, dtype=np.int32)
+    if os.environ.get("DIANYUN_REMOTE_DEBUG", "0") == "1":
+        try:
+            nonzero = int(np.count_nonzero(labels)) if labels is not None else 0
+            print(f"[Worker] Remote labels stats: len={int(labels.shape[0]) if labels is not None else 0} nonzero={nonzero}")
+        except Exception:
+            pass
     seg = SegmentationResult(labels=labels, classes=list(classes_in) if classes_in else [])
     return det, seg
 

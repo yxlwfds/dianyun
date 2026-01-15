@@ -32,6 +32,9 @@ class MainWindow(QMainWindow):
         self._latest_det = None
         self._latest_seg = None
 
+        self._replay_dir: str = ""
+        self._sim_scan_running = False
+
         self._stream: Optional[StreamController] = None
         self._recording: Optional[RecordingController] = None
 
@@ -52,6 +55,7 @@ class MainWindow(QMainWindow):
             on_connect=self._on_connect,
             on_toggle_stream=self._on_toggle_stream,
             on_toggle_record=self._on_toggle_record,
+            on_toggle_sim_scan=self._on_toggle_sim_scan,
             on_exposure_changed=self._on_exposure_changed,
             on_sampling_changed=self._on_sampling_changed,
             on_downsample_changed=self._on_downsample_changed,
@@ -142,6 +146,83 @@ class MainWindow(QMainWindow):
         else:
             self._recording.start()
             self._is_recording = True
+
+    def _auto_select_latest_replay_dir(self) -> str:
+        import os
+        from pathlib import Path
+
+        # Prefer explicit env override
+        env_root = str(os.environ.get("DIANYUN_REPLAY_ROOT", "")).strip()
+        candidates = []
+        if env_root:
+            candidates.append(Path(env_root))
+
+        # Default to repo-root relative recordings_scan
+        repo_root = Path(__file__).resolve().parents[2]
+        candidates.append(repo_root / "recordings_scan")
+        candidates.append(repo_root / "recordings")
+
+        best_dir: Path | None = None
+        best_mtime = -1.0
+        for root in candidates:
+            try:
+                if not root.exists() or not root.is_dir():
+                    continue
+                for d in root.iterdir():
+                    if not d.is_dir():
+                        continue
+                    # must contain at least one frame_*.npz
+                    if not any(d.glob("frame_*.npz")):
+                        continue
+                    m = float(d.stat().st_mtime)
+                    if m > best_mtime:
+                        best_mtime = m
+                        best_dir = d
+            except Exception:
+                continue
+
+        if best_dir is None:
+            return ""
+        return str(best_dir)
+
+    def _on_toggle_sim_scan(self) -> None:
+        if self._stream is None:
+            return
+
+        if self._sim_scan_running:
+            self._sim_scan_running = False
+            self._stream.stop()
+            self._ui_timer.stop()
+            self._append_log("模拟扫描停止")
+            return
+
+        latest = self._auto_select_latest_replay_dir()
+        if not latest:
+            self._append_log("未找到可回放的扫描数据（frame_*.npz）。请先保存一次完整扫描到 recordings_scan/<时间戳>/")
+            return
+
+        self._replay_dir = latest
+        self._ui.replay_path.setText(f"回放目录：{self._replay_dir}")
+
+        # Stop any existing live/bridge stream first.
+        if self._stream.is_running():
+            self._stream.stop()
+
+        # Switch acquisition source to replay.
+        self._acq_cfg.use_replay = True
+        self._acq_cfg.replay_dir = self._replay_dir
+        self._acq_cfg.replay_loop = False
+        self._acq_cfg.use_bridge = False
+        self._acq_cfg.use_mock = False
+
+        # Mark UI as online/simulated.
+        self._ui.conn_status.setText("连接状态：模拟")
+        self._ui.conn_status.setStyleSheet("color: #f0ad4e;")
+
+        self._sim_scan_running = True
+        self._stream.start()
+        self._ui_timer.start()
+        self._append_log(f"回放扫描开始：{self._replay_dir}")
 
     def _on_module_changed(self, idx: int) -> None:
         self._module_index = int(idx)

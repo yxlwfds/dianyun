@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import os
 import numpy as np
 
 from app.core.types import PointCloudFrame
@@ -28,9 +29,11 @@ class PreprocessModule:
         else:
             inten = frame.intensity
 
-        mean = pts.mean(axis=0, keepdims=True)
-        std = pts.std(axis=0, keepdims=True) + 1e-6
-        pts = (pts - mean) / std
+        zscore = os.environ.get("DIANYUN_PREPROCESS_ZSCORE", "0") == "1"
+        if zscore and pts.size > 0:
+            mean = pts.mean(axis=0, keepdims=True)
+            std = pts.std(axis=0, keepdims=True) + 1e-6
+            pts = (pts - mean) / std
 
         if self._cfg.denoise_strength > 0:
             pts = pts + np.random.normal(
